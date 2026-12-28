@@ -71,26 +71,38 @@ svg{flex:none}
 
 /* ---------- 布局 ---------- */
 .app{
-  max-width:1080px;margin:0 auto;padding:30px 20px 80px;
-  /* iPhone 主屏全屏模式：避开刘海/状态栏与底部小横条 */
+  max-width:1080px;margin:0 auto;padding:30px 20px 118px;
+  /* iPhone 主屏全屏模式：避开刘海/状态栏、底部标签栏与小横条 */
   padding-top:calc(30px + env(safe-area-inset-top));
-  padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  padding-bottom:calc(118px + env(safe-area-inset-bottom));
 }
+.page[hidden]{display:none !important}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
 /* 顶部的「上次更新」时间 */
 /* 顶部今日日期时间 */
 .now-bar{
-  display:flex;align-items:center;justify-content:flex-end;gap:6px;
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;
   margin:0 0 16px;font-size:11.5px;font-weight:700;color:var(--ink-3);
   font-variant-numeric:tabular-nums;
 }
 .now-bar svg{width:13px;height:13px;flex:none;opacity:.75}
 .now-bar b{color:var(--ink-2);font-weight:800;letter-spacing:.2px}
-/* 展开区底部的「上次更新」 */
+.restore-all-btn{
+  border:1.6px solid var(--ink);background:#FFF0C2;color:var(--ink);
+  border-radius:999px;padding:4px 10px;margin-right:6px;
+  font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;
+  box-shadow:0 2px 0 rgba(43,38,34,.12);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .18s ease, background .18s ease;
+}
+.restore-all-btn:hover{background:#FFE39B}
+.restore-all-btn:active{transform:scale(.93)}
+.restore-all-btn[hidden]{display:none}
+/* 卡片右下角的「上次更新」 */
 .upd-line{
   display:flex;align-items:center;gap:5px;justify-content:flex-end;
-  margin-top:9px;padding-top:8px;border-top:1px dashed #F0E4D2;
+  margin-top:auto;padding-top:9px;border-top:1px dashed #F0E4D2;
   font-size:11px;font-weight:700;color:var(--ink-3);
   font-variant-numeric:tabular-nums;
 }
@@ -412,7 +424,7 @@ svg{flex:none}
 .spark .fill{fill:rgba(255,138,91,.13);stroke:none}
 .spark .axis{stroke:#E8DCC8;stroke-width:1;stroke-dasharray:3 3}
 
-.card-foot{display:flex;gap:8px;margin-top:auto}
+.card-foot{display:flex;gap:8px}
 .card-foot .btn{flex:1;font-size:13px;padding:8px 10px}
 
 /* 今日数据已更新提示 */
@@ -676,7 +688,7 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
 
 /* ---------- toast ---------- */
 .toast{
-  position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);
+  position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;
   padding:11px 19px;border-radius:13px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:.25s ease;z-index:99;max-width:86vw;
@@ -728,7 +740,7 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
 
 /* ---------- 响应式 ---------- */
 @media(max-width:720px){
-  .app{padding:20px 14px 64px}
+  .app{padding:20px 14px calc(104px + env(safe-area-inset-bottom))}
   .overview{grid-template-columns:repeat(2,1fr);gap:9px}
   .stat b{font-size:21px}
   .topbar{flex-wrap:wrap;gap:10px}
@@ -744,6 +756,145 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   .bg-presets{grid-template-columns:repeat(3,1fr)}
 }
 
+/* ---------- 分类标签 ---------- */
+.cat-badge{
+  display:inline-flex;align-items:center;gap:3px;max-width:140px;
+  padding:1px 7px;border-radius:999px;border:1.4px solid var(--ink);
+  font-size:10.5px;font-weight:800;font-style:normal;color:var(--ink);background:#FFF6E7;
+  cursor:pointer;vertical-align:baseline;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+}
+.cat-badge:hover{filter:brightness(.97)}
+.cat-badge:active{transform:scale(.9)}
+.cat-badge.none{background:#F5EFE4;color:var(--ink-2);border-color:var(--line)}
+.toolbar .cat-select{flex:0 1 auto;min-width:130px}
+
+/* ---------- 页面标题 ---------- */
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head h2{margin:0;font-size:21px;letter-spacing:.4px}
+.page-head p{margin:1px 0 0;font-size:12.5px;color:var(--ink-2)}
+
+/* ---------- 分类页 ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(254px,1fr));gap:14px}
+.cat-card{
+  background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
+  box-shadow:var(--pop);padding:15px;display:flex;flex-direction:column;gap:10px;
+}
+.cat-top{display:flex;align-items:center;gap:10px}
+.cat-icon{
+  width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+  border:var(--edge);font-size:22px;box-shadow:var(--pop-sm);
+}
+.cat-info{flex:1;min-width:0}
+.cat-info h3{margin:0;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-info p{margin:1px 0 0;font-size:11.5px;color:var(--ink-3)}
+.cat-thumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:30px}
+.cat-thumbs .thumb.sm{width:30px;height:30px;border-radius:9px;font-size:15px}
+.cat-thumbs .more{font-size:11px;font-weight:700;color:var(--ink-3);padding:0 4px}
+.cat-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.cat-actions .btn{flex:1;min-width:74px}
+.cat-empty{font-size:11.5px;color:var(--ink-3);padding:4px 0}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap}
+.swatch-row button{
+  width:30px;height:30px;border-radius:10px;border:1.8px solid var(--line);
+  cursor:pointer;transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+}
+.swatch-row button.on{border-color:var(--ink);box-shadow:2px 2px 0 rgba(43,38,34,.2);transform:scale(1.06)}
+.emoji-row.wide{max-width:none;justify-content:flex-start}
+.pick-list{display:flex;flex-direction:column;gap:7px;max-height:46vh;overflow-y:auto;margin:10px 0}
+.pick-row{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer;
+  border:1.6px solid var(--line);border-radius:12px;background:#fff;
+  transition:border-color .15s, background .15s;
+}
+.pick-row.on{border-color:var(--orange);background:#FFF8EC}
+.pick-row input{width:18px;height:18px;accent-color:var(--orange);flex:none;margin:0}
+.pick-row .thumb.sm{width:34px;height:34px;border-radius:10px;font-size:17px}
+.pick-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.pick-info b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-info i{font-style:normal;font-size:11px;color:var(--ink-3)}
+.pick-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick-bar .spacer{flex:1}
+
+/* ---------- 设置页 ---------- */
+.settings-card{
+  background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
+  box-shadow:var(--pop);padding:16px;margin-bottom:15px;
+}
+.settings-card .section{margin-top:0;padding-top:0;border-top:0}
+.settings-card .section+.section{margin-top:16px;padding-top:14px;border-top:1.8px dashed var(--line)}
+
+/* ---------- 底部标签栏（果冻最小化） ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:55;
+  display:flex;justify-content:flex-end;pointer-events:none;
+  padding:0 calc(12px + env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) 14px;
+  transition:transform .3s cubic-bezier(.22,.9,.25,1), opacity .22s ease;
+}
+.tabbar-inner{
+  pointer-events:auto;display:flex;align-items:center;gap:5px;
+  /* 展开时靠右对齐 + 对称右边距 = 视觉居中；收缩时右边距归零 = 平滑贴到最右侧 */
+  width:min(420px,100%);
+  margin-right:calc((100% - min(420px,100%)) / 2);
+  padding:7px 8px;
+  background:var(--paper);border:var(--edge);border-radius:22px;
+  box-shadow:0 5px 0 rgba(43,38,34,.13), 0 12px 28px -14px rgba(43,38,34,.42);
+  transform-origin:right center;overflow:hidden;
+  transition:width .5s cubic-bezier(.34,1.56,.64,1), margin-right .5s cubic-bezier(.34,1.56,.64,1),
+             padding .4s ease, border-radius .4s ease, gap .4s ease,
+             background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+/* 收缩后去掉白色外圈与边框，只保留橙黄色按钮本身 */
+.tabbar.mini .tabbar-inner{
+  width:46px;margin-right:0;padding:0;gap:0;border-radius:50%;
+  background:transparent;border-color:transparent;box-shadow:none;overflow:visible;
+}
+.tab-btn{
+  flex:1;min-width:0;border:0;background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 4px;border-radius:15px;color:var(--ink-2);
+  font-family:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), background .18s, color .18s, opacity .22s, flex-basis .35s;
+}
+.tab-btn svg{width:18px;height:18px;flex:none}
+.tab-btn.on{background:var(--ink);color:#fff}
+.tab-btn:active{transform:scale(.9)}
+.tabbar.mini .tab-btn{opacity:0;transform:scale(.45);pointer-events:none;flex:0 0 0;padding:0;overflow:hidden}
+.tab-mini{
+  flex:none;width:40px;height:40px;border:1.6px solid var(--line);border-radius:14px;
+  background:#FFF6E7;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .2s, color .2s,
+             width .4s cubic-bezier(.34,1.56,.64,1), height .4s cubic-bezier(.34,1.56,.64,1),
+             border-radius .4s ease, box-shadow .25s ease;
+}
+.tab-mini svg{width:18px;height:18px;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.tab-mini:active{transform:scale(.86)}
+.tabbar.mini .tab-mini{
+  width:46px;height:46px;border-radius:50%;
+  background:var(--orange);border:2px solid var(--ink);color:#fff;
+  box-shadow:0 4px 0 rgba(43,38,34,.16), 0 10px 22px -10px rgba(43,38,34,.45);
+}
+.tabbar.mini .tab-mini svg{width:20px;height:20px;transform:rotate(180deg)}
+.jelly-collapse{animation:jellyCollapse .58s cubic-bezier(.34,1.56,.64,1)}
+.jelly-expand{animation:jellyExpand .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes jellyCollapse{
+  0%{transform:scaleX(1) scaleY(1)}
+  30%{transform:scaleX(.72) scaleY(1.1)}
+  60%{transform:scaleX(1.07) scaleY(.94)}
+  82%{transform:scaleX(.97) scaleY(1.02)}
+  100%{transform:scaleX(1) scaleY(1)}
+}
+@keyframes jellyExpand{
+  0%{transform:scaleX(.82) scaleY(1.1)}
+  34%{transform:scaleX(1.09) scaleY(.93)}
+  66%{transform:scaleX(.96) scaleY(1.03)}
+  100%{transform:scaleX(1) scaleY(1)}
+}
+body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130%);pointer-events:none}
+
 /* 关掉动效偏好时，只保留必要的变化 */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -755,6 +906,7 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
 <div id="bgLayer" class="bg-layer"></div>
 
 <div class="app">
+<section id="viewHome" class="page">
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">
@@ -769,16 +921,6 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn ghost only-icon" id="btnBg" title="更换背景">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/>
-        </svg>
-      </button>
-      <button class="btn ghost only-icon" id="btnData" title="数据备份">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/>
-        </svg>
-      </button>
       <button class="btn primary" id="btnAdd">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M12 5v14M5 12h14"/>
@@ -789,11 +931,12 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   </header>
 
   <div class="now-bar">
+    <button class="restore-all-btn" id="btnRestoreAllDay" type="button" hidden>全部恢复到今日更新前</button>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
     </svg>
-    <span>今天</span>
-    <b id="nowClock">—</b>
+    <span>最后编辑</span>
+    <b id="nowClock">暂无记录</b>
   </div>
 
   <section class="overview">
@@ -839,6 +982,10 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
       </svg>
       <input id="search" type="text" placeholder="搜索物品名称…" autocomplete="off">
     </div>
+    <select id="catSel" class="select cat-select" aria-label="按分类筛选">
+      <option value="all">全部分类</option>
+      <option value="none">未分类</option>
+    </select>
     <select id="sortSel" class="select">
       <option value="cost">按每天成本</option>
       <option value="recent">按购买日期</option>
@@ -897,6 +1044,91 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
       <button class="btn primary" id="btnClearFilter">查看全部物品</button>
     </div>
   </div>
+</section>
+
+<!-- ============ 物品分类页 ============ -->
+<section id="viewCategories" class="page" hidden>
+  <div class="page-head">
+    <div>
+      <h2>物品分类</h2>
+      <p>给物品分门别类，比如「日用电子产品」，再一键批量归位。</p>
+    </div>
+    <button class="btn primary" id="btnAddCat" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      新建分类
+    </button>
+  </div>
+  <div id="catGrid" class="cat-grid"></div>
+</section>
+
+<!-- ============ 设置页 ============ -->
+<section id="viewSettings" class="page" hidden>
+  <div class="page-head">
+    <div>
+      <h2>设置</h2>
+      <p>背景外观与数据备份，都收在这里。</p>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section">
+      <div class="section-head">
+        <div><h3>换个背景</h3><p>挑个预设，或从相册上传一张。</p></div>
+      </div>
+      <div class="bg-presets" id="bgPresets"></div>
+      <label class="btn dashed sm full" style="margin-top:12px">
+        从相册上传背景
+        <input type="file" id="bgFile" accept="image/*" hidden>
+      </label>
+      <div class="slider-row">
+        <span>模糊</span>
+        <input type="range" id="bgBlur" min="0" max="20" step="1" value="0">
+        <b id="bgBlurVal">0</b>
+      </div>
+      <div class="slider-row">
+        <span>淡化</span>
+        <input type="range" id="bgFade" min="0" max="90" step="5" value="40">
+        <b id="bgFadeVal">40</b>
+      </div>
+      <button class="btn ghost sm" id="bgReset" type="button" style="margin-top:12px">恢复默认背景</button>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <div class="section">
+      <div class="section-head">
+        <div><h3>数据备份</h3><p>数据只保存在这台设备的浏览器里，换设备或清理缓存前建议导出一份。</p></div>
+      </div>
+      <div class="vert">
+        <button class="btn ghost full" id="btnExport">导出 JSON 备份</button>
+        <label class="btn ghost full">
+          导入备份文件
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </label>
+        <button class="btn danger full" id="btnClearAll">清空所有数据</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div><h3>自动快照</h3><p>每次改动后自动在浏览器里留一份快照，保留最近 20 份，可随时恢复。</p></div>
+      </div>
+      <div id="backupList" class="backup-list"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div><h3>自动保存 JSON 文件</h3></div>
+      </div>
+      <label class="switch-row">
+        <input type="checkbox" id="autoBakSwitch">
+        <span>每次编辑后自动保存一份到指定位置</span>
+      </label>
+      <button class="btn ghost sm" id="btnPickFile" type="button">选择保存位置</button>
+      <p class="note" id="autoBakNote" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</section>
 </div>
 
 <!-- ============ 物品编辑弹窗 ============ -->
@@ -939,6 +1171,10 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
               <input type="date" id="fDate">
             </label>
           </div>
+          <label class="field">
+            <span>所属分类</span>
+            <select id="fCat" class="select wide"></select>
+          </label>
         </div>
       </div>
 
@@ -964,79 +1200,84 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   </div>
 </div>
 
-<!-- ============ 背景弹窗 ============ -->
-<div class="modal" id="bgModal" hidden>
+<!-- ============ 分类编辑弹窗 ============ -->
+<div class="modal" id="catModal" hidden>
   <div class="modal-mask" data-close></div>
   <div class="sheet narrow" role="dialog" aria-modal="true">
     <div class="sheet-head">
-      <h2>换个背景</h2>
+      <h2 id="catModalTitle">新建分类</h2>
       <button class="btn ghost only-icon" data-close aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
     <div class="sheet-body">
-      <div class="bg-presets" id="bgPresets"></div>
-      <label class="btn dashed sm full" style="margin-top:12px">
-        从相册上传背景
-        <input type="file" id="bgFile" accept="image/*" hidden>
+      <label class="field">
+        <span>分类名称</span>
+        <input type="text" id="fCatName" placeholder="例如：日用电子产品" maxlength="12" autocomplete="off">
       </label>
-      <div class="slider-row">
-        <span>模糊</span>
-        <input type="range" id="bgBlur" min="0" max="20" step="1" value="0">
-        <b id="bgBlurVal">0</b>
+      <div class="section">
+        <div class="section-head"><div><h3>选个图标</h3></div></div>
+        <div class="emoji-row wide" id="catEmojiRow"></div>
       </div>
-      <div class="slider-row">
-        <span>淡化</span>
-        <input type="range" id="bgFade" min="0" max="90" step="5" value="40">
-        <b id="bgFadeVal">40</b>
+      <div class="section">
+        <div class="section-head"><div><h3>选个颜色</h3></div></div>
+        <div class="swatch-row" id="catColorRow"></div>
       </div>
     </div>
     <div class="sheet-foot">
-      <button class="btn ghost" id="bgReset" type="button">恢复默认</button>
-      <button class="btn primary" data-close type="button">好</button>
+      <button class="btn ghost" data-close type="button">取消</button>
+      <button class="btn primary" id="btnSaveCat" type="button">保存分类</button>
     </div>
   </div>
 </div>
 
-<!-- ============ 数据弹窗 ============ -->
-<div class="modal" id="dataModal" hidden>
+<!-- ============ 批量归类弹窗 ============ -->
+<div class="modal" id="catAssignModal" hidden>
   <div class="modal-mask" data-close></div>
   <div class="sheet narrow" role="dialog" aria-modal="true">
     <div class="sheet-head">
-      <h2>数据备份</h2>
+      <h2 id="assignTitle">归类物品</h2>
       <button class="btn ghost only-icon" data-close aria-label="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
     <div class="sheet-body">
-      <p class="note">数据只保存在这台设备的浏览器里，换设备或清理缓存前建议导出一份。</p>
-      <div class="vert">
-        <button class="btn ghost full" id="btnExport">导出 JSON 备份</button>
-        <label class="btn ghost full">
-          导入备份文件
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-        </label>
-        <button class="btn danger full" id="btnClearAll">清空所有数据</button>
+      <p class="note" id="assignDesc">勾选要移动的物品，确认后一键归位（不会删除物品）。</p>
+      <div class="pick-bar">
+        <button class="btn ghost sm" id="btnPickAll" type="button">全选</button>
+        <button class="btn ghost sm" id="btnPickNone" type="button">取消全选</button>
+        <span class="spacer"></span>
+        <span class="note" id="pickCount" style="margin:0">已选 0 件</span>
       </div>
-
-      <div class="bak-section">
-        <h3>自动快照</h3>
-        <p class="note">每次改动后自动在浏览器里留一份快照，保留最近 20 份，可随时恢复。</p>
-        <div id="backupList" class="backup-list"></div>
-      </div>
-
-      <div class="bak-section">
-        <h3>自动保存 JSON 文件</h3>
-        <label class="switch-row">
-          <input type="checkbox" id="autoBakSwitch">
-          <span>每次编辑后自动保存一份到指定位置</span>
-        </label>
-        <button class="btn ghost sm" id="btnPickFile" type="button">选择保存位置</button>
-        <p class="note" id="autoBakNote"></p>
-      </div>
+      <div id="pickList" class="pick-list"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" data-close type="button">取消</button>
+      <button class="btn primary" id="btnAssign" type="button">移入此类</button>
     </div>
   </div>
 </div>
+
+<!-- ============ 底部标签栏 ============ -->
+<nav class="tabbar" id="tabBar" aria-label="主导航">
+  <div class="tabbar-inner" id="tabInner">
+    <button class="tab-btn on" data-tab="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9Z"/><path d="M9 21v-7h6v7"/></svg>
+      <span>主页</span>
+    </button>
+    <button class="tab-btn" data-tab="categories" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+      <span>物品分类</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.07a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.07a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.07a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.07a1.7 1.7 0 0 0-1.56 1Z"/></svg>
+      <span>设置</span>
+    </button>
+    <button class="tab-mini" id="btnTabMini" type="button" aria-label="最小化标签栏" title="最小化 / 展开标签栏">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+</nav>
 
 <div id="toast" class="toast"></div>
 
@@ -1112,17 +1353,24 @@ const BG_PRESETS = [
   { id:'plain', name:'极简米白', color:'#FBF7EF', image:'none', size:'auto', pos:'center' }
 ];
 
+const CAT_COLORS = ['#FFE3D2','#DEF3EF','#FFF0C2','#F9DCE7','#E3E9FF','#EEE7DC'];
+
 /* ---------------- 状态 ---------------- */
 let state = {
   items: [],
+  categories: [],         // 自定义分类：{ id, name, emoji, color, createdAt }
   bg: { mode: 'preset', preset: 'cream', blur: 0, fade: 42, rev: 0 },
   sort: 'cost',
   filter: 'all',
+  catFilter: 'all',       // all / none / 分类 id
   q: '',
   view: 'card',
   dir: 'desc',
   autobak: { file: false },
-  updatedAt: 0            // 数据最后一次修改的时间
+  tabMini: false,         // 底部标签栏是否最小化
+  updatedAt: 0,           // 数据最后一次修改的时间
+  beforeTodayAt: 0,       // 今天第一次编辑之前的最后一次编辑时间
+  todayOtherEdit: ''      // 今天是否发生过「非物品数值」类编辑（日期字符串）
 };
 const openPanels = new Set();
 const urlCache = new Map();
@@ -1130,6 +1378,14 @@ let statOpen = null;      // 概览里当前展开的面板：items / cost / top
 let editingId = null;
 let pendingBlob = null;   // 本次编辑新选的图片
 let pendingEmoji = '📦';
+let activeTab = 'home';   // home / categories / settings
+let editingCatId = null;
+let pendingCatEmoji = '💻';
+let pendingCatColor = CAT_COLORS[0];
+let assignTargetCat = null;   // 批量归类的目标分类 id（null 表示未分类）
+let assignMode = 'items';     // items / single
+let assignSingleId = null;
+const pickedIds = new Set();
 
 /* ---------------- 小工具 ---------------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1167,9 +1423,51 @@ function startOfToday() {
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
-/** 数据内容有变动时盖个时间戳（切视图、排序方向这类不算） */
-function markUpdated() {
-  state.updatedAt = Date.now();
+/** 数据内容有变动时盖个时间戳（切视图、排序方向这类不算）
+ *  kind='item' 表示只是物品数值更新，恢复后可把时间一并回退到今日更新前
+ */
+function markUpdated(kind = 'other') {
+  const now = Date.now();
+  const today = startOfToday();
+  const prev = Number(state.updatedAt) || 0;
+  if (prev > 0 && prev < today) state.beforeTodayAt = prev;
+  else if (!state.beforeTodayAt || state.beforeTodayAt >= today) state.beforeTodayAt = calcBeforeTodayAt();
+  if (kind !== 'item') state.todayOtherEdit = todayStr();
+  state.updatedAt = now;
+}
+/** 今天第一次编辑之前的最后一次编辑时间；旧数据从物品时间戳兜底推算 */
+function calcBeforeTodayAt() {
+  const today = startOfToday();
+  const rec = Number(state.beforeTodayAt) || 0;
+  if (rec > 0 && rec < today) return rec;
+  let max = 0;
+  for (const item of state.items) {
+    const ts = [item.updatedAt, ...(item.metrics || []).map(m => m.updatedAt)];
+    if (item.day) ts.push(item.day.updatedAt, ...(item.day.values || []).map(v => v.updatedAt));
+    for (const t of ts) {
+      const n = Number(t) || 0;
+      if (n > 0 && n < today && n > max) max = n;
+    }
+  }
+  return max;
+}
+/** 所有数据是否都已回到今日更新前（无今日数值改动，也无其它今日编辑） */
+function allRestoredBeforeToday() {
+  if (state.todayOtherEdit === todayStr()) return false;
+  return !state.items.some(i => touchedToday(i));
+}
+/** 恢复后若已全部回到今日更新前，把顶部时间与全局时间戳一并回退 */
+function syncLastEditAfterRestore() {
+  if (allRestoredBeforeToday()) {
+    const prev = calcBeforeTodayAt();
+    if (prev) state.updatedAt = prev;
+  }
+}
+/** 顶部显示的最后编辑时间 */
+function lastEditAt() {
+  const cur = Number(state.updatedAt) || 0;
+  if (cur >= startOfToday() && allRestoredBeforeToday()) return calcBeforeTodayAt() || cur;
+  return cur;
 }
 /** 记录「这件物品」最后一次内容变动 */
 function touchItem(item) {
@@ -1187,25 +1485,19 @@ function itemUpdatedAt(item) {
   }
   return ts;
 }
-/** 展开区里的「上次更新」：今天 14:32 / 昨天 / 3 天前 / 2025-03-05 */
-function fmtRelDate(ts) {
-  if (!ts) return '暂无记录';
+/** 年月日：2026-12-28 */
+function fmtDate(ts) {
+  if (!ts) return '';
   const d = new Date(ts);
-  if (isNaN(d)) return '暂无记录';
-  const a = new Date(ts); a.setHours(0, 0, 0, 0);
-  const b = new Date(); b.setHours(0, 0, 0, 0);
-  const diff = Math.round((b - a) / 86400000);
+  if (isNaN(d)) return '';
   const p = n => String(n).padStart(2, '0');
-  if (diff <= 0) return `今天 ${p(d.getHours())}:${p(d.getMinutes())}`;
-  if (diff === 1) return '昨天';
-  if (diff <= 6) return `${diff} 天前`;
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
-/** 展开区底部：上次更新时间 */
+/** 卡片右下角：上次更新的具体年月日（悬停可看完整到秒的时间） */
 function updatedLineHtml(item) {
   const ts = itemUpdatedAt(item);
   const onlyDays = (item.metrics || []).length && item.metrics.every(m => m.kind === 'days');
-  const text = ts ? fmtRelDate(ts) : (onlyDays ? '仅按天计算' : '暂无记录');
+  const text = ts ? fmtDate(ts) : (onlyDays ? '仅按天计算' : '暂无更新');
   const full = ts ? fmtDateTime(ts) : '';
   return `<div class="upd-line"${full ? ` title="上次更新：${full}"` : ''}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
@@ -1213,13 +1505,19 @@ function updatedLineHtml(item) {
     <b>${esc(text)}</b>
   </div>`;
 }
-/** 顶部今日日期时间，每秒走一格 */
-function tickClock() {
+/** 顶部：最后一次编辑时间（改动时才刷新，不再实时走秒） */
+function renderLastEdit() {
   const el = $('#nowClock');
-  if (el) el.textContent = fmtDateTime(Date.now());
+  const ts = lastEditAt();
+  if (el) el.textContent = ts ? fmtDateTime(ts) : '暂无记录';
+  const btn = $('#btnRestoreAllDay');
+  if (btn) {
+    const n = state.items.filter(touchedToday).length;
+    btn.hidden = n === 0;
+    btn.textContent = `全部恢复到今日更新前${n ? ` (${n})` : ''}`;
+  }
 }
-tickClock();
-setInterval(tickClock, 1000);
+$('#btnRestoreAllDay').addEventListener('click', restoreAllDay);
 
 function daysAgoText(ts) {
   if (!ts) return '从未更新';
@@ -1233,16 +1531,26 @@ function daysAgoText(ts) {
 function save() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      items: state.items, bg: state.bg,
-      sort: state.sort, filter: state.filter, q: state.q,
+      items: state.items, categories: state.categories, bg: state.bg,
+      sort: state.sort, filter: state.filter, catFilter: state.catFilter, q: state.q,
       view: state.view, dir: state.dir, autobak: state.autobak,
-      updatedAt: state.updatedAt
+      tabMini: state.tabMini,
+      updatedAt: state.updatedAt,
+      beforeTodayAt: state.beforeTodayAt,
+      todayOtherEdit: state.todayOtherEdit
     }));
   } catch (e) {
     toast('保存失败：浏览器存储空间可能已满', true);
   }
   pushSnapshot();
   scheduleFileBackup();
+}
+/** 兼容旧备份：分类字段缺失时补默认，清掉失效的分类引用 */
+function normalizeCategories() {
+  if (!Array.isArray(state.categories)) state.categories = [];
+  const ids = new Set(state.categories.map(c => c.id));
+  state.items.forEach(i => { if (i.catId && !ids.has(i.catId)) i.catId = null; });
+  if (state.catFilter !== 'all' && state.catFilter !== 'none' && !ids.has(state.catFilter)) state.catFilter = 'all';
 }
 function load() {
   try {
@@ -1261,16 +1569,25 @@ function load() {
 
     const d = JSON.parse(raw);
     if (Array.isArray(d.items)) state.items = d.items;
+    if (Array.isArray(d.categories)) state.categories = d.categories;
+    normalizeCategories();
     if (d.bg) state.bg = { ...state.bg, ...d.bg };
     if (d.sort) state.sort = d.sort;
     if (d.filter) state.filter = d.filter;
+    if (d.catFilter) state.catFilter = d.catFilter;
     if (d.q) state.q = d.q;
     if (d.view) state.view = d.view;
     if (d.dir) state.dir = d.dir;
     if (d.autobak) state.autobak = { ...state.autobak, ...d.autobak };
+    if (typeof d.tabMini === 'boolean') state.tabMini = d.tabMini;
     state.updatedAt = Number(d.updatedAt) || 0;
+    state.beforeTodayAt = Number(d.beforeTodayAt) || 0;
+    state.todayOtherEdit = typeof d.todayOtherEdit === 'string' ? d.todayOtherEdit : '';
     return true;
   } catch (e) { return false; }
+}
+function catById(id) {
+  return state.categories.find(c => c.id === id) || null;
 }
 
 /* ---------------- IndexedDB（图片） ---------------- */
@@ -1372,7 +1689,8 @@ function applyValue(item, metricId, rawValue) {
   m.updatedAt = Date.now();
   touchItem(item);
   const back = syncDayFlag(item);
-  markUpdated();
+  markUpdated('item');
+  if (back) syncLastEditAfterRestore();
   save();
   toast(back ? '已回到今日改动前的数值' : `已更新为 ${fmtNum(v)} ${unitOf(m)}`);
 }
@@ -1409,10 +1727,10 @@ function syncDayFlag(item) {
 }
 
 
-/** 一键回到今天第一次改动之前的状态（数值和上次更新时间一起回去） */
-function restoreDay(item) {
-  if (!touchedToday(item)) return;
+/** 把单件物品恢复到今日第一次改动之前，返回是否真的有今日快照需要恢复 */
+function restoreOneDay(item) {
   const snap = item.day;
+  if (!snap) return false;
   snap.values.forEach(v => {
     const m = item.metrics.find(x => x.id === v.id);
     if (m) { m.value = v.value; m.updatedAt = Number(v.updatedAt) || 0; }
@@ -1420,9 +1738,27 @@ function restoreDay(item) {
   item.updatedAt = Number(snap.updatedAt) || 0;
   item.day = null;
   item.undo = [];          // 今日快照已回退，之前的步骤记录也失效
-  markUpdated();
+  return true;
+}
+/** 一键回到今天第一次改动之前的状态（数值和上次更新时间一起回去） */
+function restoreDay(item) {
+  if (!restoreOneDay(item)) return;
+  markUpdated('item');
+  syncLastEditAfterRestore();
   save();
   toast('已恢复到今日更新前的数据');
+}
+/** 所有物品一键恢复到今日更新前 */
+function restoreAllDay() {
+  const list = state.items.filter(touchedToday);
+  if (!list.length) { toast('今天还没有需要恢复的更新'); return; }
+  if (!confirm(`把 ${list.length} 件物品全部恢复到今日更新前？今天记录的用量改动将撤回。`)) return;
+  list.forEach(restoreOneDay);
+  markUpdated('item');
+  syncLastEditAfterRestore();
+  save();
+  render();
+  toast(`已把 ${list.length} 件物品恢复到今日更新前`);
 }
 
 /**
@@ -1450,8 +1786,9 @@ function bumpValue(item, metricId, delta) {
   m.value = next;
   m.updatedAt = now;
   touchItem(item);
-  syncDayFlag(item);
-  markUpdated();
+  const back = syncDayFlag(item);
+  markUpdated('item');
+  if (back) syncLastEditAfterRestore();
   save();
 }
 
@@ -1465,7 +1802,8 @@ function undoItem(item) {
   item.updatedAt = Number(snap.updatedAt) || 0;
   // 如果已经退回到今天改动之前，今日标记也一并清掉（时间回到改动前）
   const back = syncDayFlag(item);
-  markUpdated();
+  markUpdated('item');
+  if (back) syncLastEditAfterRestore();
   save();
   toast(back ? '已回到今日改动前的数值' : '已撤销上一次更新');
 }
@@ -1474,6 +1812,8 @@ function undoItem(item) {
 function visibleItems() {
   let list = state.items.slice();
   const kinds = i => (i.metrics || []).map(m => m.kind);
+  if (state.catFilter === 'none') list = list.filter(i => !i.catId);
+  else if (state.catFilter !== 'all') list = list.filter(i => i.catId === state.catFilter);
   if (state.filter === 'days') list = list.filter(i => kinds(i).includes('days'));
   if (state.filter === 'manual') list = list.filter(i => kinds(i).some(k => k !== 'days'));
   if (state.q.trim()) {
@@ -1611,6 +1951,14 @@ function metricsRowsHtml(item) {
   }).join('');
 }
 
+/** 卡片上的分类小标签，点一下即可换分类 */
+function catBadgeHtml(item) {
+  const c = catById(item.catId);
+  return c
+    ? `<span class="cat-badge" data-act="cat-quick" data-id="${item.id}" title="点击更换分类">${esc(c.emoji || '📁')} ${esc(c.name)}</span> · `
+    : `<span class="cat-badge none" data-act="cat-quick" data-id="${item.id}" title="点击设置分类">+ 未分类</span> · `;
+}
+
 function cardHtml(item, sparkSc) {
   const m = displayMetric(item);
   const cost = m ? metricCost(item, m) : null;
@@ -1645,7 +1993,7 @@ function cardHtml(item, sparkSc) {
       <div class="thumb">${thumbInner}</div>
       <div class="meta">
         <h3>${esc(item.name)}</h3>
-        <div class="sub">${esc(item.buyDate)} 购入 · ¥${fmtNum(item.price)}</div>
+        <div class="sub">${catBadgeHtml(item)}${esc(item.buyDate)} 购入 · ¥${fmtNum(item.price)}</div>
       </div>
       <div class="card-tools">
         <span class="drag-handle" title="拖动调整顺序">
@@ -1684,7 +2032,8 @@ function cardHtml(item, sparkSc) {
       ${timesM ? `<button class="btn quick" data-act="step" data-id="${item.id}" data-mid="${timesM.id}" data-delta="1" title="记一次使用">+1</button>` : ''}
     </div>
 
-    <div class="metrics-panel ${open ? 'open' : ''}">${rows}${open ? updatedLineHtml(item) : ''}</div>
+    <div class="metrics-panel ${open ? 'open' : ''}">${rows}</div>
+    ${updatedLineHtml(item)}
   </article>`;
 }
 
@@ -1713,7 +2062,7 @@ function compactHtml(item) {
       <span class="thumb sm">${thumbInner}</span>
       <span class="crow-info">
         <b>${esc(item.name)}</b>
-        <i>${desc}</i>
+        <i>${catBadgeHtml(item)}${desc}</i>
       </span>
       <span class="crow-cost">
         <em>¥${cost == null ? '—' : fmtMoney(cost)}</em>
@@ -1775,23 +2124,37 @@ function render() {
   dirBtn.classList.toggle('asc', state.dir === 'asc');
   $('#dirLabel').textContent = DIR_LABELS[state.sort]?.[state.dir] || '';
 
-  // 概览
-  const total = state.items.reduce((s, i) => s + (Number(i.price) || 0), 0);
-  const daily = state.items.reduce((s, i) => {
+  // 概览（跟随当前筛选范围）
+  const total = list.reduce((s, i) => s + (Number(i.price) || 0), 0);
+  const daily = list.reduce((s, i) => {
     const d = i.metrics.find(m => m.kind === 'days');
     return d ? s + i.price / useDays(i.buyDate) : s;
   }, 0);
-  $('#statCount').textContent = state.items.length;
+  $('#statCount').textContent = list.length;
   $('#statTotal').textContent = fmtNum(Math.round(total));
   $('#statDaily').textContent = daily ? fmtMoney(daily) : '0';
-  const priciest = state.items.length
-    ? state.items.reduce((a, b) => (Number(b.price) || 0) > (Number(a.price) || 0) ? b : a)
+  const priciest = list.length
+    ? list.reduce((a, b) => (Number(b.price) || 0) > (Number(a.price) || 0) ? b : a)
     : null;
   $('#statTopPrice').textContent = priciest ? fmtNum(Math.round(priciest.price)) : '0';
   $('#statTopName').textContent = priciest ? priciest.name : '暂无';
   renderStatPanel();
+  renderCatSel();
+  renderLastEdit();
+  renderCatGrid();
 
   hydrateImages();
+}
+
+/** 分类筛选下拉 */
+function renderCatSel() {
+  const sel = $('#catSel');
+  if (!sel) return;
+  const cur = state.catFilter;
+  sel.innerHTML = `<option value="all">全部分类</option><option value="none">未分类</option>`
+    + state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji || '📁')} ${esc(c.name)}</option>`).join('');
+  sel.value = cur;
+  if (sel.value !== cur) { state.catFilter = 'all'; sel.value = 'all'; }
 }
 
 /* ---------------- 概览卡片：点击展开明细 ---------------- */
@@ -1806,7 +2169,7 @@ function statThumb(item) {
 }
 
 function statBody(kind) {
-  const items = state.items;
+  const items = visibleItems();
   if (!items.length) return `<p class="sp-empty">还没有物品，先点右上角「添加物品」记一件吧。</p>`;
 
   if (kind === 'items') {
@@ -1854,7 +2217,7 @@ function renderStatPanel() {
   if (!statOpen) return;
 
   const body = $('#spBody');
-  const sig = state.items.map(i => `${i.id}:${i.name}:${i.price}:${i.imgKey || ''}:${i.emoji || ''}`).join('|');
+  const sig = visibleItems().map(i => `${i.id}:${i.name}:${i.price}:${i.imgKey || ''}:${i.emoji || ''}`).join('|');
   if (body.dataset.kind !== statOpen || body.dataset.sig !== sig) {
     body.innerHTML = statBody(statOpen);
     body.dataset.kind = statOpen;
@@ -1867,8 +2230,8 @@ function renderStatPanel() {
   }
   $('#spTitle').textContent = STAT_TITLES[statOpen];
   $('#spSub').textContent = statOpen === 'items'
-    ? `${state.items.length} 件`
-    : (statOpen === 'top' ? '按购买价格' : `${state.items.length} 件合计`);
+    ? `${visibleItems().length} 件`
+    : (statOpen === 'top' ? '按购买价格' : `${visibleItems().length} 件合计`);
 }
 
 $$('.stat.click').forEach(btn => {
@@ -1956,6 +2319,9 @@ $('#grid').addEventListener('click', e => {
       render();
       pulseMetric(id, btn.dataset.mid || undefined);
       break;
+    case 'cat-quick':
+      openAssignModal(null, item.id);
+      break;
   }
 });
 
@@ -1975,6 +2341,10 @@ $('#grid').addEventListener('change', e => {
 /* ---------------- 工具栏 ---------------- */
 $('#search').addEventListener('input', e => {
   state.q = e.target.value;
+  save(); render();
+});
+$('#catSel').addEventListener('change', e => {
+  state.catFilter = e.target.value;
   save(); render();
 });
 $('#sortSel').addEventListener('change', e => {
@@ -2087,7 +2457,7 @@ $('#dirBtn').addEventListener('click', () => {
   grid.addEventListener('pointerdown', e => {
     const handle = e.target.closest('.drag-handle');
     if (!handle || drag || pending) return;
-    if (state.q.trim() || state.filter !== 'all') {
+    if (state.q.trim() || state.filter !== 'all' || state.catFilter !== 'all') {
       toast('先清除搜索和筛选，再拖动排序', true);
       return;
     }
@@ -2233,6 +2603,7 @@ $('#filterChips').addEventListener('click', e => {
 /* 筛选 / 搜索没有结果时，一键回到全部 */
 $('#btnClearFilter').addEventListener('click', () => {
   state.filter = 'all';
+  state.catFilter = 'all';
   state.q = '';
   $('#search').value = '';
   $$('#filterChips .chip').forEach(c => c.classList.toggle('on', c.dataset.filter === 'all'));
@@ -2249,6 +2620,9 @@ function openItemModal(item) {
   $('#fName').value = item?.name || '';
   $('#fPrice').value = item?.price ?? '';
   $('#fDate').value = item?.buyDate || todayStr();
+  $('#fCat').innerHTML = `<option value="">未分类</option>`
+    + state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji || '📁')} ${esc(c.name)}</option>`).join('');
+  $('#fCat').value = item?.catId || '';
   $('#thumbFile').value = '';
 
   const preview = $('#thumbPreview');
@@ -2464,6 +2838,7 @@ $('#btnSave').addEventListener('click', async () => {
 
   const item = {
     id, name, price, buyDate,
+    catId: $('#fCat').value || null,
     emoji: old?.emoji || pendingEmoji,
     imgKey: old?.imgKey || null,
     metrics, primaryId,
@@ -2594,8 +2969,6 @@ $('#bgReset').addEventListener('click', () => {
   state.bg = { mode: 'preset', preset: 'cream', blur: 0, fade: 42, rev: 0 };
   save(); applyBg();
 });
-$('#btnBg').addEventListener('click', () => openModal('#bgModal'));
-
 /* ---------------- 自动备份 ---------------- */
 const BAK_KEY = 'yiwu.backups';
 const BAK_MAX = 20;
@@ -2604,7 +2977,7 @@ const BAK_MAX = 20;
 function pushSnapshot() {
   let snaps = [];
   try { snaps = JSON.parse(localStorage.getItem(BAK_KEY)) || []; } catch (e) { /* ignore */ }
-  const cur = JSON.stringify({ items: state.items, bg: state.bg });
+  const cur = JSON.stringify({ items: state.items, categories: state.categories, bg: state.bg });
   if (snaps.length && snaps[0].data === cur) return;   // 没变化
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
@@ -2645,6 +3018,8 @@ $('#backupList').addEventListener('click', e => {
     const d = JSON.parse(s.data);
     state.items = Array.isArray(d.items) ? d.items : state.items;
     state.items.forEach(i => { if (!Number(i.updatedAt)) i.updatedAt = Date.now(); });
+    state.categories = Array.isArray(d.categories) ? d.categories : [];
+    normalizeCategories();
     if (d.bg) state.bg = { ...state.bg, ...d.bg };
     markUpdated();
     save(); applyBg(); render();
@@ -2664,7 +3039,7 @@ function scheduleFileBackup() {
 async function runFileBackup() {
   if (!state.autobak?.file) return;
   // 物品和背景没变化就不重复保存（搜索、排序等偏好变化不算）
-  const sig = JSON.stringify({ items: state.items, bg: state.bg });
+  const sig = JSON.stringify({ items: state.items, categories: state.categories, bg: state.bg });
   if (sig === runFileBackup.last) return;
   runFileBackup.last = sig;
   const payload = JSON.stringify(state, null, 2);
@@ -2731,14 +3106,13 @@ $('#btnPickFile').addEventListener('click', async () => {
 });
 
 /* ---------------- 数据备份 ---------------- */
-$('#btnData').addEventListener('click', () => {
+function syncBackupUi() {
   renderBackupList();
   $('#autoBakSwitch').checked = !!state.autobak.file;
   $('#autoBakNote').textContent = state.autobak.file
     ? (fileHandle ? `已固定保存位置，每次编辑后自动覆盖。` : '已开启自动下载模式。')
     : '';
-  openModal('#dataModal');
-});
+}
 $('#btnExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -2757,10 +3131,11 @@ $('#importFile').addEventListener('change', async e => {
     if (!confirm(`将导入 ${data.items.length} 件物品，覆盖当前数据？`)) return;
     state.items = data.items;
     state.items.forEach(i => { if (!Number(i.updatedAt)) i.updatedAt = Date.now(); });
+    state.categories = Array.isArray(data.categories) ? data.categories : [];
+    normalizeCategories();
     if (data.bg) state.bg = { ...state.bg, ...data.bg };
     markUpdated();
     save(); applyBg(); render();
-    closeModal('#dataModal');
     toast('导入完成');
   } catch (err) {
     toast('这个文件看起来不是有效备份', true);
@@ -2768,16 +3143,279 @@ $('#importFile').addEventListener('change', async e => {
   e.target.value = '';
 });
 $('#btnClearAll').addEventListener('click', async () => {
-  if (!confirm('确定清空所有物品和背景？这一步不能撤销。')) return;
+  if (!confirm('确定清空所有物品、分类和背景？这一步不能撤销。')) return;
   for (const i of state.items) if (i.imgKey) await imgDel(i.imgKey);
   await imgDel('bg-photo');
   urlCache.clear();
   state.items = [];
+  state.categories = [];
+  state.catFilter = 'all';
   state.bg = { mode: 'preset', preset: 'cream', blur: 0, fade: 42, rev: 0 };
   markUpdated();
   save(); applyBg(); render();
-  closeModal('#dataModal');
   toast('已清空');
+});
+
+/* ---------------- 底部标签栏与页面切换 ---------------- */
+const TABS = ['home', 'categories', 'settings'];
+function setTab(tab) {
+  activeTab = TABS.includes(tab) ? tab : 'home';
+  TABS.forEach(t => {
+    const page = $('#view' + t[0].toUpperCase() + t.slice(1));
+    if (page) page.hidden = t !== activeTab;
+  });
+  $$('#tabBar .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === activeTab));
+  if (activeTab === 'settings') syncBackupUi();
+  if (activeTab === 'categories') renderCatGrid();
+  window.scrollTo(0, 0);
+}
+function applyTabMini() {
+  $('#tabBar').classList.toggle('mini', !!state.tabMini);
+  $('#btnTabMini').setAttribute('aria-label', state.tabMini ? '展开标签栏' : '最小化标签栏');
+}
+$('#tabBar').addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (btn) setTab(btn.dataset.tab);
+});
+$('#btnTabMini').addEventListener('click', () => {
+  state.tabMini = !state.tabMini;
+  const inner = $('#tabInner');
+  inner.classList.remove('jelly-collapse', 'jelly-expand');
+  void inner.offsetWidth;          // 重启动画，连点也有果冻反馈
+  applyTabMini();
+  inner.classList.add(state.tabMini ? 'jelly-collapse' : 'jelly-expand');
+  save();
+});
+
+/* ---------------- 自定义分类 ---------------- */
+function itemThumbHtml(item) {
+  const cached = item.imgKey ? urlCache.get(item.imgKey) : null;
+  const inner = item.imgKey
+    ? `<img ${cached ? `src="${cached}"` : `data-img="${esc(item.imgKey)}"`} alt="">`
+    : `<span>${esc(item.emoji || '📦')}</span>`;
+  return `<span class="thumb sm" title="${esc(item.name)}">${inner}</span>`;
+}
+
+function renderCatGrid() {
+  const el = $('#catGrid');
+  if (!el) return;
+  const cards = state.categories.map((c, idx) => {
+    const items = state.items.filter(i => i.catId === c.id);
+    const total = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+    const thumbs = items.slice(0, 6).map(itemThumbHtml).join('');
+    const more = items.length > 6 ? `<span class="more">+${items.length - 6}</span>` : '';
+    return `<div class="cat-card">
+      <div class="cat-top">
+        <div class="cat-icon" style="background:${esc(c.color || CAT_COLORS[0])}">${esc(c.emoji || '📁')}</div>
+        <div class="cat-info">
+          <h3>${esc(c.name)}</h3>
+          <p>${items.length} 件 · 合计 ¥${fmtNum(Math.round(total))}</p>
+        </div>
+      </div>
+      <div class="cat-thumbs">${thumbs || '<span class="cat-empty">还没有物品，点下方「归类物品」挪进来</span>'}${more}</div>
+      <div class="cat-actions">
+        <button class="btn ghost sm" data-cat-act="assign" data-id="${esc(c.id)}">归类物品</button>
+        <button class="btn ghost sm" data-cat-act="edit" data-id="${esc(c.id)}">编辑</button>
+        <button class="btn ghost sm" data-cat-act="del" data-id="${esc(c.id)}">删除</button>
+        <button class="btn ghost sm" data-cat-act="up" data-id="${esc(c.id)}" ${idx === 0 ? 'disabled' : ''} title="上移">↑</button>
+        <button class="btn ghost sm" data-cat-act="down" data-id="${esc(c.id)}" ${idx === state.categories.length - 1 ? 'disabled' : ''} title="下移">↓</button>
+      </div>
+    </div>`;
+  });
+  const noneItems = state.items.filter(i => !i.catId);
+  const noneTotal = noneItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+  cards.push(`<div class="cat-card">
+    <div class="cat-top">
+      <div class="cat-icon" style="background:#F3ECE0">📦</div>
+      <div class="cat-info"><h3>未分类</h3><p>${noneItems.length} 件 · 合计 ¥${fmtNum(Math.round(noneTotal))}</p></div>
+    </div>
+    <div class="cat-thumbs">${noneItems.slice(0, 6).map(itemThumbHtml).join('') || '<span class="cat-empty">所有物品都已归类啦</span>'}</div>
+    <div class="cat-actions">
+      <button class="btn ghost sm" data-cat-act="assign" data-id="">移出到未分类</button>
+      <button class="btn ghost sm" data-cat-act="view" data-id="">去主页查看</button>
+    </div>
+  </div>`);
+  el.innerHTML = cards.join('');
+  hydrateImages();
+}
+
+$('#catGrid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cat-act]');
+  if (!btn) return;
+  const act = btn.dataset.catAct;
+  const id = btn.dataset.id;
+  const c = catById(id);
+  if (act === 'edit' && c) return openCatModal(c);
+  if (act === 'del' && c) {
+    const n = state.items.filter(i => i.catId === c.id).length;
+    if (!confirm(`删除分类「${c.name}」？里面的 ${n} 件物品会变成「未分类」，不会被删除。`)) return;
+    state.categories = state.categories.filter(x => x.id !== c.id);
+    state.items.forEach(i => { if (i.catId === c.id) i.catId = null; });
+    if (state.catFilter === c.id) state.catFilter = 'all';
+    markUpdated(); save(); render();
+    toast('分类已删除，物品已移到未分类');
+    return;
+  }
+  if (act === 'up' || act === 'down') {
+    const i = state.categories.findIndex(x => x.id === id);
+    const j = i + (act === 'up' ? -1 : 1);
+    if (i < 0 || j < 0 || j >= state.categories.length) return;
+    [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
+    markUpdated(); save(); renderCatGrid();
+    return;
+  }
+  if (act === 'assign') return openAssignModal(id || null, null);
+  if (act === 'view') {
+    state.catFilter = 'all';
+    save(); setTab('home'); render();
+  }
+});
+
+function renderCatPickers() {
+  $('#catEmojiRow').innerHTML = EMOJIS.map(e =>
+    `<button type="button" data-emoji="${e}" class="${e === pendingCatEmoji ? 'on' : ''}">${e}</button>`).join('');
+  $('#catColorRow').innerHTML = CAT_COLORS.map(col =>
+    `<button type="button" data-color="${col}" class="${col === pendingCatColor ? 'on' : ''}" style="background:${col}"></button>`).join('');
+}
+function openCatModal(cat) {
+  editingCatId = cat ? cat.id : null;
+  pendingCatEmoji = cat?.emoji || '💻';
+  pendingCatColor = cat?.color || CAT_COLORS[0];
+  $('#catModalTitle').textContent = cat ? '编辑分类' : '新建分类';
+  $('#fCatName').value = cat?.name || '';
+  renderCatPickers();
+  openModal('#catModal');
+  setTimeout(() => $('#fCatName').focus(), 60);
+}
+$('#btnAddCat').addEventListener('click', () => openCatModal(null));
+$('#btnSaveCat').addEventListener('click', () => {
+  const name = $('#fCatName').value.trim();
+  if (!name) return toast('给分类起个名字吧', true);
+  if (name.length > 12) return toast('分类名 12 个字以内更好看', true);
+  if (state.categories.some(c => c.name === name && c.id !== editingCatId)) return toast('已经有同名的分类了', true);
+  if (editingCatId) {
+    const c = catById(editingCatId);
+    if (c) Object.assign(c, { name, emoji: pendingCatEmoji, color: pendingCatColor });
+  } else {
+    state.categories.push({ id: uid(), name, emoji: pendingCatEmoji, color: pendingCatColor, createdAt: Date.now() });
+  }
+  markUpdated(); save();
+  closeModal('#catModal');
+  render();
+  toast(editingCatId ? '分类已更新' : '分类已创建');
+});
+$('#catEmojiRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-emoji]');
+  if (!b) return;
+  pendingCatEmoji = b.dataset.emoji;
+  $$('#catEmojiRow button').forEach(x => x.classList.toggle('on', x === b));
+});
+$('#catColorRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-color]');
+  if (!b) return;
+  pendingCatColor = b.dataset.color;
+  $$('#catColorRow button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/** 批量归类（targetCatId 为 null 时表示未分类）；singleItemId 有值时为单件快速换分类 */
+function openAssignModal(targetCatId, singleItemId) {
+  assignMode = singleItemId ? 'single' : 'items';
+  assignTargetCat = targetCatId || null;
+  assignSingleId = singleItemId || null;
+  pickedIds.clear();
+  const target = catById(assignTargetCat);
+
+  if (assignMode === 'single') {
+    const item = state.items.find(i => i.id === assignSingleId);
+    if (!item) return;
+    $('#assignTitle').textContent = `「${item.name}」归到哪一类？`;
+    $('#assignDesc').textContent = '点选一个分类即可，不会删除物品。';
+    $('#btnAssign').hidden = true;
+    $('#btnPickAll').hidden = true;
+    $('#btnPickNone').hidden = true;
+    $('#pickCount').textContent = '';
+    const opts = [{ id: null, name: '未分类', emoji: '📦' }, ...state.categories];
+    $('#pickList').innerHTML = opts.map(c => `
+      <div class="pick-row ${item.catId === c.id ? 'on' : ''}" data-pick-cat="${esc(c.id || '')}">
+        <span style="font-size:19px">${esc(c.emoji || '📦')}</span>
+        <div class="pick-info"><b>${esc(c.name)}</b></div>
+        ${item.catId === c.id ? '<span class="m-tag">当前</span>' : ''}
+      </div>`).join('');
+  } else {
+    $('#assignTitle').textContent = target ? `移入「${target.name}」` : '移出到未分类';
+    $('#assignDesc').textContent = target
+      ? '勾选要移动的物品，确认后一键归位（不会删除物品）。'
+      : '勾选要移出分类的物品，确认后会变成「未分类」。';
+    $('#btnAssign').hidden = false;
+    $('#btnAssign').textContent = target ? '移入此类' : '移出到未分类';
+    $('#btnPickAll').hidden = false;
+    $('#btnPickNone').hidden = false;
+    const items = state.items.filter(i => (i.catId || null) !== (assignTargetCat || null));
+    $('#pickList').innerHTML = items.length
+      ? items.map(i => {
+          const cur = catById(i.catId);
+          return `<div class="pick-row" data-pick="${esc(i.id)}">
+            <input type="checkbox">
+            ${itemThumbHtml(i)}
+            <div class="pick-info"><b>${esc(i.name)}</b><i>当前：${cur ? esc(cur.name) : '未分类'}</i></div>
+          </div>`;
+        }).join('')
+      : '<p class="cat-empty">没有需要移动的物品。</p>';
+    updatePickCount();
+  }
+  openModal('#catAssignModal');
+  hydrateImages();
+}
+function updatePickCount() {
+  $('#pickCount').textContent = `已选 ${pickedIds.size} 件`;
+  $('#btnAssign').disabled = pickedIds.size === 0;
+}
+$('#pickList').addEventListener('click', e => {
+  if (assignMode === 'single') {
+    const row = e.target.closest('[data-pick-cat]');
+    if (!row) return;
+    const item = state.items.find(i => i.id === assignSingleId);
+    if (!item) return;
+    item.catId = row.dataset.pickCat || null;
+    touchItem(item);
+    markUpdated(); save(); render();
+    closeModal('#catAssignModal');
+    toast(item.catId ? `已归入「${catById(item.catId)?.name || ''}」` : '已移到未分类');
+    return;
+  }
+  const row = e.target.closest('[data-pick]');
+  if (!row) return;
+  const cb = $('input', row);
+  cb.checked = !cb.checked;
+  cb.checked ? pickedIds.add(row.dataset.pick) : pickedIds.delete(row.dataset.pick);
+  row.classList.toggle('on', cb.checked);
+  updatePickCount();
+});
+$('#btnPickAll').addEventListener('click', () => {
+  $$('#pickList [data-pick]').forEach(row => {
+    pickedIds.add(row.dataset.pick);
+    $('input', row).checked = true;
+    row.classList.add('on');
+  });
+  updatePickCount();
+});
+$('#btnPickNone').addEventListener('click', () => {
+  pickedIds.clear();
+  $$('#pickList [data-pick]').forEach(row => {
+    $('input', row).checked = false;
+    row.classList.remove('on');
+  });
+  updatePickCount();
+});
+$('#btnAssign').addEventListener('click', () => {
+  if (!pickedIds.size) return;
+  let n = 0;
+  state.items.forEach(i => {
+    if (pickedIds.has(i.id)) { i.catId = assignTargetCat || null; touchItem(i); n++; }
+  });
+  markUpdated(); save(); render();
+  closeModal('#catAssignModal');
+  toast(assignTargetCat ? `已把 ${n} 件物品归入「${catById(assignTargetCat)?.name || ''}」` : `已把 ${n} 件物品移到未分类`);
 });
 
 /* ---------------- toast ---------------- */
@@ -3035,11 +3673,13 @@ function boot() {
   const had = load();
   initBgPanel();
   applyBg();
+  applyTabMini();
   $('#sortSel').value = state.sort;
   $('#search').value = state.q;
   $$('#filterChips .chip').forEach(c => c.classList.toggle('on', c.dataset.filter === state.filter));
   if (!had) state.items = [];   // 首次打开是空的，示例需手动载入
   render();
+  setTab('home');
 }
 boot();
 
