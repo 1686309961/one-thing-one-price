@@ -258,7 +258,7 @@ svg{flex:none}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 
 /* ---------- 卡片网格 ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px;min-width:0}
 
 /* 视图切换 */
 .view-toggle{
@@ -376,7 +376,7 @@ svg{flex:none}
 
 .card{
   background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
-  box-shadow:var(--pop);padding:16px;position:relative;
+  box-shadow:var(--pop);padding:16px;position:relative;min-width:0;
   display:flex;flex-direction:column;gap:12px;
   transition:transform .16s ease, box-shadow .16s ease;
 }
@@ -747,9 +747,14 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   .topbar h1{font-size:19px}
   .topbar p{font-size:11.5px}
   .grid{grid-template-columns:1fr;gap:13px}
-  .toolbar{gap:8px}
-  .select{flex:1;min-width:150px}
-  .chips{width:100%;order:3}
+  /* 工具栏用两列网格：每一行都和物品卡片左右边界严格对齐 */
+  .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .search{grid-column:1/-1;min-width:0}
+  .toolbar .select,.toolbar select.cat-select{width:100%;min-width:0;flex:none}
+  #dirBtn{width:100%;justify-content:center}
+  .view-toggle{width:100%}
+  .view-toggle button{flex:1}
+  .chips{grid-column:1/-1;width:100%}
   .chip{flex:1;text-align:center}
   .sheet{max-height:92vh}
   .sheet-body{padding:15px}
@@ -776,11 +781,55 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
 .page-head p{margin:1px 0 0;font-size:12.5px;color:var(--ink-2)}
 
 /* ---------- 分类页 ---------- */
+.cat-search{position:relative;margin-bottom:9px}
+.cat-search .search{width:100%}
+.cat-search-clear{
+  border:0;background:transparent;color:var(--ink-3);font-size:20px;line-height:1;
+  cursor:pointer;padding:0 4px;flex:none;
+}
+.cat-search-clear[hidden]{display:none}
+.cat-suggest{
+  position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:30;
+  background:var(--paper);border:var(--edge);border-radius:var(--r-md);
+  box-shadow:var(--pop);padding:6px;max-height:46vh;overflow-y:auto;
+}
+.cat-suggest[hidden]{display:none}
+.suggest-row{
+  display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
+  padding:8px 9px;border-radius:9px;cursor:pointer;text-align:left;font-family:inherit;
+}
+.suggest-row:hover{background:#FFF6E7}
+.suggest-row b{flex:1;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest-row i{font-style:normal;font-size:11px;color:var(--ink-3);flex:none}
+.suggest-none{padding:9px;font-size:12px;color:var(--ink-3)}
+.cat-hints{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cat-hints .hint-label{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.cat-hints .chip{padding:5px 11px;font-size:11.5px}
+.cat-empty-result{
+  background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
+  box-shadow:var(--pop);padding:22px;text-align:center;color:var(--ink-2);font-size:13px;
+}
+.cat-empty-result .btn{margin-top:10px}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(254px,1fr));gap:14px}
 .cat-card{
   background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
   box-shadow:var(--pop);padding:15px;display:flex;flex-direction:column;gap:10px;
+  cursor:pointer;transition:transform .16s ease, box-shadow .16s ease;
 }
+.cat-card:hover{transform:translateY(-2px);box-shadow:6px 6px 0 rgba(43,38,34,.15)}
+.cat-card .cat-actions .btn{cursor:pointer}
+.ci-row{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;
+  border:1.6px solid var(--line);border-radius:12px;background:#fff;
+}
+.ci-row .thumb.sm{width:34px;height:34px;border-radius:10px;font-size:17px}
+.ci-remove{
+  border:1.6px solid var(--line);background:#FFF6E7;color:var(--ink-2);
+  padding:5px 10px;border-radius:9px;font-size:11.5px;font-weight:800;
+  cursor:pointer;flex:none;font-family:inherit;
+}
+.ci-remove:hover{border-color:var(--ink);color:var(--ink)}
+.ci-remove:active{transform:scale(.92)}
 .cat-top{display:flex;align-items:center;gap:10px}
 .cat-icon{
   width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
@@ -1058,6 +1107,17 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
       新建分类
     </button>
   </div>
+  <div class="cat-search">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+      </svg>
+      <input id="catSearch" type="text" placeholder="搜索分类名或里面的物品，如 日用电子…" autocomplete="off">
+      <button class="cat-search-clear" id="btnCatSearchClear" type="button" aria-label="清除搜索" hidden>×</button>
+    </div>
+    <div class="cat-suggest" id="catSuggest" hidden></div>
+  </div>
+  <div class="cat-hints" id="catHints"></div>
   <div id="catGrid" class="cat-grid"></div>
 </section>
 
@@ -1258,6 +1318,27 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
   </div>
 </div>
 
+<!-- ============ 分类物品管理弹窗 ============ -->
+<div class="modal" id="catItemsModal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="sheet narrow" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <h2 id="ciTitle">分类里的物品</h2>
+      <button class="btn ghost only-icon" data-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <p class="note" id="ciDesc">点「移出」只把物品放到未分类，不会删除物品本身。</p>
+      <div id="ciList" class="pick-list"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" id="ciAddBtn" type="button">归类更多物品</button>
+      <button class="btn primary" id="ciViewBtn" type="button">查看全部详情</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 底部标签栏 ============ -->
 <nav class="tabbar" id="tabBar" aria-label="主导航">
   <div class="tabbar-inner" id="tabInner">
@@ -1363,6 +1444,7 @@ let state = {
   sort: 'cost',
   filter: 'all',
   catFilter: 'all',       // all / none / 分类 id
+  catQ: '',               // 分类页搜索词（临时，不持久化）
   q: '',
   view: 'card',
   dir: 'desc',
@@ -3165,6 +3247,7 @@ function setTab(tab) {
     if (page) page.hidden = t !== activeTab;
   });
   $$('#tabBar .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === activeTab));
+  $('#catSuggest').hidden = true;
   if (activeTab === 'settings') syncBackupUi();
   if (activeTab === 'categories') renderCatGrid();
   window.scrollTo(0, 0);
@@ -3196,79 +3279,183 @@ function itemThumbHtml(item) {
   return `<span class="thumb sm" title="${esc(item.name)}">${inner}</span>`;
 }
 
+/** 模糊匹配：忽略大小写，支持连续子串、逐字顺序匹配（「日用电子」→「日用电子产品」）与空格分词（「电子 日用」） */
+function fuzzyHit(text, q) {
+  const s = String(text || '').toLowerCase().replace(/\s+/g, '');
+  const parts = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return true;
+  return parts.every(part => {
+    const t = part.replace(/\s+/g, '');
+    if (s.includes(t)) return true;
+    let i = 0;
+    for (const ch of s) { if (ch === t[i]) i++; if (i === t.length) return true; }
+    return false;
+  });
+}
+/** 搜索提示词：列出已有分类名，点一下直接搜 */
+function renderCatHints() {
+  const el = $('#catHints');
+  if (!el) return;
+  const words = state.categories.slice(0, 6).map(c => c.name);
+  el.innerHTML = words.length
+    ? `<span class="hint-label">试试：</span>` + words.map(w => `<button class="chip" type="button" data-hint="${esc(w)}">${esc(w)}</button>`).join('')
+    : '';
+}
+/** 输入时的联想提示词：匹配分类名与物品名 */
+function renderCatSuggest(q) {
+  const el = $('#catSuggest');
+  if (!el) return;
+  const s = (q || '').trim();
+  if (!s) { el.hidden = true; el.innerHTML = ''; return; }
+  const cats = state.categories.filter(c => fuzzyHit(c.name, s)).slice(0, 5)
+    .map(c => `<button type="button" class="suggest-row" data-suggest="${esc(c.name)}"><span>${esc(c.emoji || '📁')}</span><b>${esc(c.name)}</b><i>分类</i></button>`);
+  const items = state.items.filter(i => fuzzyHit(i.name, s)).slice(0, 4)
+    .map(i => `<button type="button" class="suggest-row" data-suggest="${esc(i.name)}"><span>${esc(i.emoji || '📦')}</span><b>${esc(i.name)}</b><i>物品</i></button>`);
+  el.innerHTML = cats.concat(items).length
+    ? cats.concat(items).join('')
+    : '<div class="suggest-none">没有匹配的提示词，直接回车即可搜索</div>';
+  el.hidden = false;
+}
+function setCatSearch(q, hideSuggest = true) {
+  state.catQ = q;
+  $('#catSearch').value = q;
+  $('#btnCatSearchClear').hidden = !q;
+  if (hideSuggest) $('#catSuggest').hidden = true;
+  renderCatGrid();
+  if (!hideSuggest) renderCatSuggest(q);
+}
 function renderCatGrid() {
   const el = $('#catGrid');
   if (!el) return;
-  const cards = state.categories.map((c, idx) => {
+  const q = (state.catQ || '').trim();
+  const matched = state.categories.filter(c =>
+    !q || fuzzyHit(c.name, q) || fuzzyHit(c.emoji || '', q) ||
+    state.items.some(i => i.catId === c.id && fuzzyHit(i.name, q))
+  );
+  const cards = matched.map(c => {
     const items = state.items.filter(i => i.catId === c.id);
     const total = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
     const thumbs = items.slice(0, 6).map(itemThumbHtml).join('');
     const more = items.length > 6 ? `<span class="more">+${items.length - 6}</span>` : '';
-    return `<div class="cat-card">
+    return `<div class="cat-card" data-cat-open="${esc(c.id)}" title="点卡片查看这一类每件物品的详情">
       <div class="cat-top">
         <div class="cat-icon" style="background:${esc(c.color || CAT_COLORS[0])}">${esc(c.emoji || '📁')}</div>
         <div class="cat-info">
           <h3>${esc(c.name)}</h3>
-          <p>${items.length} 件 · 合计 ¥${fmtNum(Math.round(total))}</p>
+          <p>${items.length} 件 · 合计 ¥${fmtNum(Math.round(total))} · 点卡片看详情</p>
         </div>
       </div>
-      <div class="cat-thumbs">${thumbs || '<span class="cat-empty">还没有物品，点下方「归类物品」挪进来</span>'}${more}</div>
+      <div class="cat-thumbs">${thumbs || '<span class="cat-empty">还没有物品，点下方「管理物品」挪进来</span>'}${more}</div>
       <div class="cat-actions">
-        <button class="btn ghost sm" data-cat-act="assign" data-id="${esc(c.id)}">归类物品</button>
+        <button class="btn ghost sm" data-cat-act="items" data-id="${esc(c.id)}">管理物品</button>
         <button class="btn ghost sm" data-cat-act="edit" data-id="${esc(c.id)}">编辑</button>
         <button class="btn ghost sm" data-cat-act="del" data-id="${esc(c.id)}">删除</button>
-        <button class="btn ghost sm" data-cat-act="up" data-id="${esc(c.id)}" ${idx === 0 ? 'disabled' : ''} title="上移">↑</button>
-        <button class="btn ghost sm" data-cat-act="down" data-id="${esc(c.id)}" ${idx === state.categories.length - 1 ? 'disabled' : ''} title="下移">↓</button>
       </div>
     </div>`;
   });
-  const noneItems = state.items.filter(i => !i.catId);
-  const noneTotal = noneItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
-  cards.push(`<div class="cat-card">
-    <div class="cat-top">
-      <div class="cat-icon" style="background:#F3ECE0">📦</div>
-      <div class="cat-info"><h3>未分类</h3><p>${noneItems.length} 件 · 合计 ¥${fmtNum(Math.round(noneTotal))}</p></div>
-    </div>
-    <div class="cat-thumbs">${noneItems.slice(0, 6).map(itemThumbHtml).join('') || '<span class="cat-empty">所有物品都已归类啦</span>'}</div>
-    <div class="cat-actions">
-      <button class="btn ghost sm" data-cat-act="assign" data-id="">移出到未分类</button>
-      <button class="btn ghost sm" data-cat-act="view" data-id="">去主页查看</button>
-    </div>
-  </div>`);
+  if (!state.categories.length) cards.push('<p class="note">还没有自定义分类，点右上角「新建分类」创建一个吧。</p>');
+  else if (!matched.length) cards.push(`<div class="cat-empty-result">没有找到和「${esc(q)}」相关的分类或物品<button class="btn ghost sm" type="button" data-cat-clear>清除搜索</button></div>`);
   el.innerHTML = cards.join('');
+  renderCatHints();
   hydrateImages();
 }
 
+$('#catSearch').addEventListener('input', e => setCatSearch(e.target.value, false));
+$('#catSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === 'Escape') $('#catSuggest').hidden = true;
+});
+$('#btnCatSearchClear').addEventListener('click', () => { setCatSearch(''); $('#catSearch').focus(); });
+$('#catHints').addEventListener('click', e => {
+  const b = e.target.closest('[data-hint]');
+  if (b) setCatSearch(b.dataset.hint);
+});
+$('#catSuggest').addEventListener('click', e => {
+  const b = e.target.closest('[data-suggest]');
+  if (b) setCatSearch(b.dataset.suggest);
+});
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.cat-search')) $('#catSuggest').hidden = true;
+});
+
+/** 点分类卡片：回到主页、只看这一类，并展开每件物品的详细信息 */
+function viewCategoryItems(catId) {
+  const c = catById(catId);
+  state.catFilter = c ? c.id : 'all';
+  openPanels.clear();
+  state.items.filter(i => (i.catId || null) === (c ? c.id : null)).forEach(i => openPanels.add(i.id));
+  save(); setTab('home'); render();
+  toast(c ? `已展开「${c.name}」的全部物品详情` : '已查看未分类物品');
+}
+
 $('#catGrid').addEventListener('click', e => {
+  if (e.target.closest('[data-cat-clear]')) return setCatSearch('');
   const btn = e.target.closest('[data-cat-act]');
+  if (btn) {
+    const act = btn.dataset.catAct;
+    const id = btn.dataset.id;
+    const c = catById(id);
+    if (act === 'items' && c) return openCatItemsModal(c.id);
+    if (act === 'edit' && c) return openCatModal(c);
+    if (act === 'del' && c) {
+      const n = state.items.filter(i => i.catId === c.id).length;
+      if (!confirm(`删除分类「${c.name}」？里面的 ${n} 件物品会变成「未分类」，不会被删除。`)) return;
+      state.categories = state.categories.filter(x => x.id !== c.id);
+      state.items.forEach(i => { if (i.catId === c.id) i.catId = null; });
+      if (state.catFilter === c.id) state.catFilter = 'all';
+      markUpdated(); save(); render();
+      toast('分类已删除，物品已移到未分类');
+      return;
+    }
+    if (act === 'assign') return openAssignModal(id || null, null);
+    return;
+  }
+  if (e.target.closest('.cat-actions')) return;
+  const card = e.target.closest('.cat-card[data-cat-open]');
+  if (card) viewCategoryItems(card.dataset.catOpen);
+});
+
+/* ---------- 分类物品管理：逐件移出到未分类 ---------- */
+let managingCatId = null;
+function renderCatItemsList() {
+  const c = catById(managingCatId);
+  const items = state.items.filter(i => i.catId === managingCatId);
+  $('#ciTitle').textContent = `「${c ? c.name : ''}」里的物品`;
+  $('#ciDesc').textContent = `共 ${items.length} 件 · 点「移出」只把它们放到未分类，不会删除物品本身。`;
+  $('#ciList').innerHTML = items.length
+    ? items.map(i => {
+        const ts = itemUpdatedAt(i);
+        return `<div class="ci-row" data-ci-id="${esc(i.id)}">
+          ${itemThumbHtml(i)}
+          <div class="pick-info"><b>${esc(i.name)}</b><i>¥${fmtNum(i.price)}${ts ? ` · ${fmtDate(ts)} 更新` : ''}</i></div>
+          <button class="ci-remove" type="button" data-ci-remove="${esc(i.id)}">移出</button>
+        </div>`;
+      }).join('')
+    : '<p class="cat-empty">这一类还没有物品，点下方「归类更多物品」添加。</p>';
+  hydrateImages();
+}
+function openCatItemsModal(catId) {
+  managingCatId = catId;
+  renderCatItemsList();
+  openModal('#catItemsModal');
+}
+$('#ciList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ci-remove]');
   if (!btn) return;
-  const act = btn.dataset.catAct;
-  const id = btn.dataset.id;
-  const c = catById(id);
-  if (act === 'edit' && c) return openCatModal(c);
-  if (act === 'del' && c) {
-    const n = state.items.filter(i => i.catId === c.id).length;
-    if (!confirm(`删除分类「${c.name}」？里面的 ${n} 件物品会变成「未分类」，不会被删除。`)) return;
-    state.categories = state.categories.filter(x => x.id !== c.id);
-    state.items.forEach(i => { if (i.catId === c.id) i.catId = null; });
-    if (state.catFilter === c.id) state.catFilter = 'all';
-    markUpdated(); save(); render();
-    toast('分类已删除，物品已移到未分类');
-    return;
-  }
-  if (act === 'up' || act === 'down') {
-    const i = state.categories.findIndex(x => x.id === id);
-    const j = i + (act === 'up' ? -1 : 1);
-    if (i < 0 || j < 0 || j >= state.categories.length) return;
-    [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
-    markUpdated(); save(); renderCatGrid();
-    return;
-  }
-  if (act === 'assign') return openAssignModal(id || null, null);
-  if (act === 'view') {
-    state.catFilter = 'all';
-    save(); setTab('home'); render();
-  }
+  const item = state.items.find(i => i.id === btn.dataset.ciRemove);
+  if (!item) return;
+  item.catId = null;
+  touchItem(item);
+  markUpdated(); save(); render();
+  renderCatItemsList();
+  toast(`已把「${item.name}」移到未分类`);
+});
+$('#ciAddBtn').addEventListener('click', () => {
+  closeModal('#catItemsModal');
+  openAssignModal(managingCatId, null);
+});
+$('#ciViewBtn').addEventListener('click', () => {
+  closeModal('#catItemsModal');
+  viewCategoryItems(managingCatId);
 });
 
 function renderCatPickers() {
@@ -3355,7 +3542,7 @@ function openAssignModal(targetCatId, singleItemId) {
       ? items.map(i => {
           const cur = catById(i.catId);
           return `<div class="pick-row" data-pick="${esc(i.id)}">
-            <input type="checkbox">
+            <input type="checkbox" ${pickedIds.has(i.id) ? 'checked' : ''}>
             ${itemThumbHtml(i)}
             <div class="pick-info"><b>${esc(i.name)}</b><i>当前：${cur ? esc(cur.name) : '未分类'}</i></div>
           </div>`;
@@ -3386,7 +3573,8 @@ $('#pickList').addEventListener('click', e => {
   const row = e.target.closest('[data-pick]');
   if (!row) return;
   const cb = $('input', row);
-  cb.checked = !cb.checked;
+  // 直接点勾选框时浏览器已经切换过 checked，不能再取反；点这一行其它位置才手动切换
+  if (e.target !== cb) cb.checked = !cb.checked;
   cb.checked ? pickedIds.add(row.dataset.pick) : pickedIds.delete(row.dataset.pick);
   row.classList.toggle('on', cb.checked);
   updatePickCount();
@@ -3576,6 +3764,7 @@ function demoItems() {
   let activeEl = null;        // 正在编辑的输入框
   let baseH = window.innerHeight;   // 无键盘时的视口高度（给 Android 用）
   let lastH = -1;
+  let lastActive = false;
   let rafId = 0;
 
   const padOpen = () => {
@@ -3587,6 +3776,10 @@ function demoItems() {
   function kbdHeight() {
     const p = padOpen();
     if (p > 0) return Math.round(p);
+    // 没有输入控件聚焦、也没有自定义数字键盘时，视口变化只是地址栏/滚动，不算键盘弹出
+    const ae = document.activeElement;
+    const editing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+    if (!document.body.classList.contains('kbd-open') && !editing) return 0;
     if (!vv) return Math.max(0, Math.round(baseH - window.innerHeight));
     // iOS：内层视口变矮（可能还叠加页面被顶起）；Android：innerHeight 直接变矮 —— 取两者较大
     const byVV = window.innerHeight - (vv.height + vv.offsetTop);
@@ -3596,10 +3789,14 @@ function demoItems() {
   }
 
   function apply(h) {
-    if (h === lastH) return;
+    const ae = document.activeElement;
+    const editing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    const active = h > 40 && (editing || document.body.classList.contains('kbd-open'));
+    if (h === lastH && active === lastActive) return;
     lastH = h;
+    lastActive = active;
     root.style.setProperty('--kbd-h', h + 'px');
-    document.body.classList.toggle('kbd-active', h > 40);
+    document.body.classList.toggle('kbd-active', active);
   }
 
   /** 输入框最近的可滚动祖先（没有就用整页） */
