@@ -77,6 +77,17 @@ svg{flex:none}
   padding-bottom:calc(118px + env(safe-area-inset-bottom));
 }
 .page[hidden]{display:none !important}
+/* 标签页切换：按导航方向左右滑入，而不是生硬闪现 */
+.page.slide-from-right{animation:pageInRight .3s cubic-bezier(.22,1,.36,1) both}
+.page.slide-from-left{animation:pageInLeft .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageInRight{
+  0%{opacity:0;transform:translateX(26px)}
+  100%{opacity:1;transform:none}
+}
+@keyframes pageInLeft{
+  0%{opacity:0;transform:translateX(-26px)}
+  100%{opacity:1;transform:none}
+}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
 /* 顶部的「上次更新」时间 */
@@ -255,7 +266,12 @@ svg{flex:none}
   transition:.15s;
 }
 .chip:hover{border-color:var(--ink-3);color:var(--ink)}
-.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;animation:chipOn .26s cubic-bezier(.2,1.35,.4,1)}
+@keyframes chipOn{
+  0%{transform:scale(.93)}
+  55%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
 
 /* ---------- 卡片网格 ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px;min-width:0}
@@ -346,7 +362,7 @@ svg{flex:none}
   flex:none;width:9px;height:9px;border-radius:50%;background:var(--orange);
   border:1.5px solid var(--ink);position:absolute;top:7px;right:7px;
 }
-.crow-body{border-top:1.5px dashed var(--line);padding:4px 12px 10px;animation:drop .22s ease}
+.crow-body{border-top:1.5px dashed var(--line);padding:4px 12px 10px}
 /* 展开后的购入价 / 购入日期 */
 .crow-meta{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -450,8 +466,24 @@ svg{flex:none}
 
 /* ---------- 展开的计算方式 ---------- */
 .metrics-panel{display:none;border-top:1.8px dashed var(--line);padding-top:11px;margin-top:-2px}
-.metrics-panel.open{display:block;animation:drop .2s ease}
-@keyframes drop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.metrics-panel.open{display:block}
+/* 卡片点击展开：单段非线性过冲弹出（线性关键帧叠加回弹会抽动，这里只用一段弹性缓动） */
+.pop-expand{
+  transform-origin:center top;
+  animation:cardPop .44s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes cardPop{
+  0%{opacity:0;transform:translateY(-9px) scale(.9,.76)}
+  100%{opacity:1;transform:none}
+}
+.icon-pop{
+  transform-origin:center center;
+  animation:iconPop .44s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes iconPop{
+  0%{transform:scale(.82)}
+  100%{transform:scale(1)}
+}
 
 .m-row{
   display:flex;align-items:center;gap:8px;padding:7px 0;
@@ -512,15 +544,32 @@ svg{flex:none}
 /* ---------- 弹窗 ---------- */
 .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px}
 .modal[hidden]{display:none}
-.modal-mask{position:absolute;inset:0;background:rgba(43,38,34,.42);backdrop-filter:blur(3px)}
+.modal-mask{
+  position:absolute;inset:0;background:rgba(43,38,34,.42);backdrop-filter:blur(3px);
+  animation:maskIn .22s ease;
+}
 .sheet{
   position:relative;width:100%;max-width:600px;max-height:88vh;overflow:hidden;
   background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
   box-shadow:7px 7px 0 rgba(43,38,34,.22);
-  display:flex;flex-direction:column;animation:popIn .22s cubic-bezier(.2,1.3,.5,1);
+  display:flex;flex-direction:column;
+  /* 弹窗：贴纸「啪」地弹出来 */
+  animation:popIn .26s cubic-bezier(.18,1.32,.36,1);
 }
 .sheet.narrow{max-width:420px}
-@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes maskIn{from{opacity:0}to{opacity:1}}
+@keyframes maskOut{to{opacity:0}}
+@keyframes popIn{
+  0%{opacity:0;transform:scale(.9) translateY(16px)}
+  60%{opacity:1;transform:scale(1.02) translateY(-2px)}
+  100%{opacity:1;transform:none}
+}
+@keyframes sheetOut{
+  0%{opacity:1;transform:scale(1) translateY(0)}
+  100%{opacity:0;transform:scale(.94) translateY(10px)}
+}
+.modal.closing .modal-mask{animation:maskOut .18s ease forwards}
+.modal.closing .sheet{animation:sheetOut .18s cubic-bezier(.4,0,.8,.4) forwards}
 .sheet-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:16px 18px;border-bottom:1.8px solid var(--line);
@@ -551,7 +600,12 @@ svg{flex:none}
   display:grid;place-items:center;transition:.13s;
 }
 .emoji-row button:hover{border-color:var(--ink-3);transform:translateY(-1px)}
-.emoji-row button.on{border-color:var(--orange);background:#FFEEDF}
+.emoji-row button.on{border-color:var(--orange);background:#FFEEDF;animation:iconPick .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes iconPick{
+  0%{transform:scale(.8)}
+  55%{transform:scale(1.16) rotate(-5deg)}
+  100%{transform:scale(1) rotate(0)}
+}
 
 .fields{display:flex;flex-direction:column;gap:12px}
 .field{display:block}
@@ -638,18 +692,32 @@ svg{flex:none}
   border-top:2px solid var(--ink);
   box-shadow:0 -10px 26px -14px rgba(43,38,34,.45);
   padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  transform:translateY(112%);
-  transition:transform .3s cubic-bezier(.22,.9,.25,1);
+  transform:translateY(112%);opacity:0;
+  /* 键盘：从底部「顶上来」并带一次轻回弹，和弹窗、果冻的动感区分开 */
+  transition:transform .34s cubic-bezier(.18,1.24,.32,1), opacity .2s ease;
   will-change:transform;
   touch-action:manipulation;
   user-select:none;
 }
-.numkbd.show{transform:translateY(0)}
+.numkbd.show{transform:translateY(0);opacity:1}
 .nk-head{display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:0 2px}
 .nk-title{font-size:12px;font-weight:700;color:var(--ink-2);flex:none}
 .nk-val{
   flex:1;text-align:right;font-size:20px;font-weight:800;letter-spacing:-.5px;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transform-origin:right center;
+}
+.nk-val.nk-bump{animation:nkBump .24s cubic-bezier(.2,1.4,.4,1)}
+@keyframes nkBump{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.09);color:var(--orange-d)}
+  100%{transform:scale(1)}
+}
+.nk-grid button.nk-tap{animation:nkTap .22s cubic-bezier(.2,1.3,.4,1)}
+@keyframes nkTap{
+  0%{transform:translateY(3px) scale(.93)}
+  55%{transform:translateY(-2px) scale(1.04)}
+  100%{transform:translateY(0) scale(1)}
 }
 .nk-done{
   flex:none;border:var(--edge);border-radius:10px;background:var(--orange);color:#fff;
@@ -691,8 +759,8 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;
   padding:11px 19px;border-radius:13px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);
-  opacity:0;pointer-events:none;transition:.25s ease;z-index:99;max-width:86vw;
-  border:2px solid var(--ink);
+  opacity:0;pointer-events:none;transition:opacity .22s ease, transform .34s cubic-bezier(.2,1.35,.4,1);
+  z-index:99;max-width:86vw;border:2px solid var(--ink);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--danger);border-color:#B33F3F}
@@ -792,11 +860,24 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:30;
   background:var(--paper);border:var(--edge);border-radius:var(--r-md);
   box-shadow:var(--pop);padding:6px;max-height:46vh;overflow-y:auto;
+  transform-origin:top center;
 }
 .cat-suggest[hidden]{display:none}
+/* 下拉联想：面板像抽屉一样展开，选项按序依次滑入 */
+.cat-suggest:not([hidden]){animation:suggestDrop .24s cubic-bezier(.22,1.18,.36,1)}
+@keyframes suggestDrop{
+  0%{opacity:0;transform:translateY(-9px) scaleY(.92)}
+  100%{opacity:1;transform:none}
+}
 .suggest-row{
   display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
   padding:8px 9px;border-radius:9px;cursor:pointer;text-align:left;font-family:inherit;
+  animation:suggestRow .22s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--i, 0) * 26ms);
+}
+@keyframes suggestRow{
+  0%{opacity:0;transform:translateX(-8px)}
+  100%{opacity:1;transform:none}
 }
 .suggest-row:hover{background:#FFF6E7}
 .suggest-row b{flex:1;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -810,47 +891,106 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   box-shadow:var(--pop);padding:22px;text-align:center;color:var(--ink-2);font-size:13px;
 }
 .cat-empty-result .btn{margin-top:10px}
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(254px,1fr));gap:14px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:11px;align-items:start}
 .cat-card{
-  background:var(--paper);border:var(--edge);border-radius:var(--r-lg);
-  box-shadow:var(--pop);padding:15px;display:flex;flex-direction:column;gap:10px;
-  cursor:pointer;transition:transform .16s ease, box-shadow .16s ease;
+  background:var(--paper);border:var(--edge);border-radius:17px;
+  box-shadow:var(--pop-sm);padding:9px 11px;
+  display:flex;flex-direction:column;gap:0;
+  cursor:pointer;
+  transition:box-shadow .2s ease, border-radius .3s ease;
 }
-.cat-card:hover{transform:translateY(-2px);box-shadow:6px 6px 0 rgba(43,38,34,.15)}
+.cat-card:hover{box-shadow:4px 4px 0 rgba(43,38,34,.16)}
+/* 展开后横跨整行，与搜索框/标题等最远端元素左右对齐（不贴屏幕边） */
+.cat-card.open{grid-column:1/-1;box-shadow:5px 5px 0 rgba(43,38,34,.16);border-radius:20px}
+/* 弹出只作用在图标上，不缩放整张卡片，避免和高度展开互相拉扯 */
+.cat-card.jelly .cat-icon{animation:iconPop .44s cubic-bezier(.34,1.56,.64,1)}
 .cat-card .cat-actions .btn{cursor:pointer}
-.ci-row{
-  display:flex;align-items:center;gap:9px;padding:8px 10px;
-  border:1.6px solid var(--line);border-radius:12px;background:#fff;
-}
-.ci-row .thumb.sm{width:34px;height:34px;border-radius:10px;font-size:17px}
-.ci-remove{
-  border:1.6px solid var(--line);background:#FFF6E7;color:var(--ink-2);
-  padding:5px 10px;border-radius:9px;font-size:11.5px;font-weight:800;
-  cursor:pointer;flex:none;font-family:inherit;
-}
-.ci-remove:hover{border-color:var(--ink);color:var(--ink)}
-.ci-remove:active{transform:scale(.92)}
-.cat-top{display:flex;align-items:center;gap:10px}
+.cat-top{display:flex;align-items:center;gap:8px;min-width:0}
 .cat-icon{
-  width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
-  border:var(--edge);font-size:22px;box-shadow:var(--pop-sm);
+  width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;
+  border:1.8px solid var(--ink);font-size:19px;box-shadow:2px 2px 0 rgba(43,38,34,.13);
 }
 .cat-info{flex:1;min-width:0}
-.cat-info h3{margin:0;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cat-info p{margin:1px 0 0;font-size:11.5px;color:var(--ink-3)}
-.cat-thumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:30px}
-.cat-thumbs .thumb.sm{width:30px;height:30px;border-radius:9px;font-size:15px}
-.cat-thumbs .more{font-size:11px;font-weight:700;color:var(--ink-3);padding:0 4px}
-.cat-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.cat-actions .btn{flex:1;min-width:74px}
-.cat-empty{font-size:11.5px;color:var(--ink-3);padding:4px 0}
+.cat-info h3{margin:0;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-detail{
+  max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .36s cubic-bezier(.22,1,.36,1), opacity .24s ease;
+}
+/* 用实测内容高度做上限，避免固定 560px 在收起时先空跑、再猛地一缩 */
+.cat-card.open .cat-detail{max-height:var(--detail-h, 560px);opacity:1}
+.cat-card:not(.open) .cat-detail{
+  transition:max-height .36s cubic-bezier(.4,0,.2,1), opacity .3s ease;
+}
+.cat-detail-inner{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cat-card.collapsing .cat-detail-inner{animation:detailOut .34s cubic-bezier(.4,0,.2,1) both}
+@keyframes detailOut{
+  0%{opacity:1;transform:translateY(0)}
+  100%{opacity:.2;transform:translateY(-8px)}
+}
+.cat-info p{margin:2px 0 0;font-size:11px;color:var(--ink-3)}
+.cat-items{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto;padding-right:2px}
+.cat-item-row{
+  display:flex;align-items:center;gap:6px;padding:5px 6px;
+  border:1.4px solid var(--line);border-radius:10px;background:#fff;min-width:0;
+}
+/* 展开卡片时，物品逐条轻轻浮现 */
+.cat-card.open .cat-item-row{
+  animation:itemFadeIn .24s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--i, 0) * 32ms);
+}
+@keyframes itemFadeIn{
+  0%{opacity:0;transform:translateY(6px)}
+  100%{opacity:1;transform:none}
+}
+.cat-item-row .thumb.sm{width:26px;height:26px;border-radius:8px;font-size:13px;flex:none}
+.cat-item-name{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-item-price{font-size:10.5px;font-weight:700;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
+.cat-item-rm{
+  border:1.4px solid var(--line);background:#FFF6E7;color:var(--ink-2);
+  padding:3px 6px;border-radius:8px;font-size:10.5px;font-weight:800;
+  cursor:pointer;flex:none;font-family:inherit;
+}
+.cat-item-rm:hover{border-color:var(--ink);color:var(--ink)}
+.cat-item-rm:active{transform:scale(.92)}
+.cat-links{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cat-links button{
+  border:0;background:transparent;padding:2px 0;cursor:pointer;font-family:inherit;
+  font-size:11px;font-weight:800;color:var(--ink-3);
+}
+.cat-links button:hover{color:var(--orange-d)}
+.cat-actions{display:flex;gap:5px;flex-wrap:wrap}
+.cat-actions .btn{flex:1;min-width:0;padding:6px 4px;font-size:11px;border-radius:9px}
+.cat-empty{font-size:11px;color:var(--ink-3);padding:2px 0}
 .swatch-row{display:flex;gap:8px;flex-wrap:wrap}
 .swatch-row button{
   width:30px;height:30px;border-radius:10px;border:1.8px solid var(--line);
   cursor:pointer;transition:transform .16s cubic-bezier(.34,1.56,.64,1);
 }
 .swatch-row button.on{border-color:var(--ink);box-shadow:2px 2px 0 rgba(43,38,34,.2);transform:scale(1.06)}
-.emoji-row.wide{max-width:none;justify-content:flex-start}
+.icon-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.icon-tab{
+  border:1.6px solid var(--line);background:#fff;border-radius:999px;
+  padding:5px 11px;font-size:11.5px;font-weight:800;color:var(--ink-2);
+  cursor:pointer;font-family:inherit;transition:.15s;
+}
+.icon-tab:hover{border-color:var(--ink-3)}
+.icon-tab.on{background:var(--orange);border-color:var(--ink);color:#fff;animation:tabPick .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tabPick{
+  0%{transform:scale(.9) translateY(3px)}
+  60%{transform:scale(1.06) translateY(-1px)}
+  100%{transform:scale(1) translateY(0)}
+}
+.emoji-row.wide{
+  max-width:none;justify-content:flex-start;gap:6px;
+  max-height:192px;overflow-y:auto;padding:3px;
+}
+.emoji-row.wide button{width:34px;height:34px;font-size:19px;border-radius:10px;flex:none}
+.ic-svg{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;vertical-align:-.08em}
+.ic-svg svg{width:100%;height:100%;display:block}
+.thumb .ic-svg{width:72%;height:72%}
+.thumb.sm .ic-svg{width:78%;height:78%}
+.cat-icon .ic-svg{width:68%;height:68%}
+.emoji-row.wide .ic-svg{width:22px;height:22px}
 .pick-list{display:flex;flex-direction:column;gap:7px;max-height:46vh;overflow-y:auto;margin:10px 0}
 .pick-row{
   display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer;
@@ -890,13 +1030,13 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   background:var(--paper);border:var(--edge);border-radius:22px;
   box-shadow:0 5px 0 rgba(43,38,34,.13), 0 12px 28px -14px rgba(43,38,34,.42);
   transform-origin:right center;overflow:hidden;
-  transition:width .5s cubic-bezier(.34,1.56,.64,1), margin-right .5s cubic-bezier(.34,1.56,.64,1),
-             padding .4s ease, border-radius .4s ease, gap .4s ease,
+  transition:width .46s cubic-bezier(.22,1,.36,1), margin-right .46s cubic-bezier(.22,1,.36,1),
+             padding .36s ease, border-radius .36s ease, gap .36s ease,
              background .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
 /* 收缩后去掉白色外圈与边框，只保留橙黄色按钮本身 */
 .tabbar.mini .tabbar-inner{
-  width:46px;margin-right:0;padding:0;gap:0;border-radius:50%;
+  width:44px;margin-right:0;padding:2px;gap:0;border-radius:16px;
   background:transparent;border-color:transparent;box-shadow:none;overflow:visible;
 }
 .tab-btn{
@@ -915,31 +1055,33 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   flex:none;width:40px;height:40px;border:1.6px solid var(--line);border-radius:14px;
   background:#FFF6E7;color:var(--ink-2);display:grid;place-items:center;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
-  transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .2s, color .2s,
-             width .4s cubic-bezier(.34,1.56,.64,1), height .4s cubic-bezier(.34,1.56,.64,1),
-             border-radius .4s ease, box-shadow .25s ease;
+  transition:transform .3s cubic-bezier(.22,1,.36,1), background .2s, color .2s,
+             width .4s cubic-bezier(.22,1,.36,1), height .4s cubic-bezier(.22,1,.36,1),
+             border-radius .36s ease, box-shadow .25s ease;
 }
-.tab-mini svg{width:18px;height:18px;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.tab-mini svg{width:18px;height:18px;transition:transform .32s ease-out}
 .tab-mini:active{transform:scale(.86)}
+/* 收起态与右箭头同款圆角矩形，保持橙黄色 */
 .tabbar.mini .tab-mini{
-  width:46px;height:46px;border-radius:50%;
+  width:40px;height:40px;border-radius:14px;
   background:var(--orange);border:2px solid var(--ink);color:#fff;
   box-shadow:0 4px 0 rgba(43,38,34,.16), 0 10px 22px -10px rgba(43,38,34,.45);
 }
-.tabbar.mini .tab-mini svg{width:20px;height:20px;transform:rotate(180deg)}
-.jelly-collapse{animation:jellyCollapse .58s cubic-bezier(.34,1.56,.64,1)}
-.jelly-expand{animation:jellyExpand .6s cubic-bezier(.34,1.56,.64,1)}
+.tabbar.mini .tab-mini svg{width:18px;height:18px;transform:rotate(180deg)}
+.jelly-collapse{animation:jellyCollapse .5s linear}
+.jelly-expand{animation:jellyExpand .5s linear}
 @keyframes jellyCollapse{
   0%{transform:scaleX(1) scaleY(1)}
-  30%{transform:scaleX(.72) scaleY(1.1)}
-  60%{transform:scaleX(1.07) scaleY(.94)}
-  82%{transform:scaleX(.97) scaleY(1.02)}
+  28%{transform:scaleX(.88) scaleY(1.05)}
+  55%{transform:scaleX(1.04) scaleY(.97)}
+  78%{transform:scaleX(.99) scaleY(1.01)}
   100%{transform:scaleX(1) scaleY(1)}
 }
 @keyframes jellyExpand{
-  0%{transform:scaleX(.82) scaleY(1.1)}
-  34%{transform:scaleX(1.09) scaleY(.93)}
-  66%{transform:scaleX(.96) scaleY(1.03)}
+  0%{transform:scaleX(.86) scaleY(1.06)}
+  28%{transform:scaleX(1.06) scaleY(.95)}
+  55%{transform:scaleX(.98) scaleY(1.02)}
+  78%{transform:scaleX(1.01) scaleY(.99)}
   100%{transform:scaleX(1) scaleY(1)}
 }
 body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130%);pointer-events:none}
@@ -1213,7 +1355,6 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
             </label>
             <button class="btn ghost sm" id="thumbClear" type="button">移除</button>
           </div>
-          <div class="emoji-row" id="emojiRow"></div>
         </div>
 
         <div class="fields">
@@ -1236,6 +1377,14 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
             <select id="fCat" class="select wide"></select>
           </label>
         </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div><h3>选个物品图标</h3><p>平板、衣服、桌子、吹风机等拟物图标，也可上传实物照片</p></div>
+        </div>
+        <div class="icon-tabs" id="iconTabs"></div>
+        <div class="emoji-row wide" id="emojiRow"></div>
       </div>
 
       <div class="section">
@@ -1277,6 +1426,7 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
       </label>
       <div class="section">
         <div class="section-head"><div><h3>选个图标</h3></div></div>
+        <div class="icon-tabs" id="catIconTabs"></div>
         <div class="emoji-row wide" id="catEmojiRow"></div>
       </div>
       <div class="section">
@@ -1314,27 +1464,6 @@ body.kbd-active .tabbar,body.kbd-open .tabbar{opacity:0;transform:translateY(130
     <div class="sheet-foot">
       <button class="btn ghost" data-close type="button">取消</button>
       <button class="btn primary" id="btnAssign" type="button">移入此类</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ 分类物品管理弹窗 ============ -->
-<div class="modal" id="catItemsModal" hidden>
-  <div class="modal-mask" data-close></div>
-  <div class="sheet narrow" role="dialog" aria-modal="true">
-    <div class="sheet-head">
-      <h2 id="ciTitle">分类里的物品</h2>
-      <button class="btn ghost only-icon" data-close aria-label="关闭">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="sheet-body">
-      <p class="note" id="ciDesc">点「移出」只把物品放到未分类，不会删除物品本身。</p>
-      <div id="ciList" class="pick-list"></div>
-    </div>
-    <div class="sheet-foot">
-      <button class="btn ghost" id="ciAddBtn" type="button">归类更多物品</button>
-      <button class="btn primary" id="ciViewBtn" type="button">查看全部详情</button>
     </div>
   </div>
 </div>
@@ -1414,8 +1543,89 @@ const KINDS = {
   custom: { label: '自定义', unit: '单位', auto: false, hint: '按瓶 / 按页 / 按次…' }
 };
 
-const EMOJIS = ['📦','💨','📱','💻','🚗','🚲','👟','🎧','☕','🍳','🧺','🛏️',
-                '🪑','💡','⌚','🎮','📷','🪥','🧴','🍶','🎒','🔧'];
+/* 自定义拟物图标：Unicode 没有对应 emoji 的实物（平板 / 桌子 / 吹风机 / 体脂秤） */
+const CUSTOM_ICONS = {
+  'ic:tablet': {
+    label: '平板', alt: '📱',
+    svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="5" fill="#E3E9FF" stroke="#2B2622" stroke-width="2.4"/><rect x="12" y="10" width="24" height="25" rx="2.5" fill="#FFFDF8" stroke="#2B2622" stroke-width="2"/><path d="M17 29l5-6 4 4 3-3 3 5" fill="none" stroke="#FF8A5B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="39" r="1.6" fill="#2B2622"/><circle cx="24" cy="7.5" r="1" fill="#2B2622"/></svg>'
+  },
+  'ic:desk': {
+    label: '桌子', alt: '🪑',
+    svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="17" width="40" height="7" rx="3" fill="#FFE3D2" stroke="#2B2622" stroke-width="2.4"/><path d="M10 24v18M38 24v18" fill="none" stroke="#2B2622" stroke-width="3.2" stroke-linecap="round"/><rect x="18" y="24" width="12" height="9" rx="2" fill="#FFF0C2" stroke="#2B2622" stroke-width="2"/><circle cx="24" cy="28.5" r="1.2" fill="#2B2622"/></svg>'
+  },
+  'ic:dryer': {
+    label: '吹风机', alt: '💨',
+    svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 29h9l-2 13a2 2 0 0 1-2 1.7h-1.5a2 2 0 0 1-2-1.7z" fill="#DEF3EF" stroke="#2B2622" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="16" width="25" height="14" rx="7" fill="#FFB3C7" stroke="#2B2622" stroke-width="2.4"/><path d="M34 19h5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-5" fill="#FFE3D2" stroke="#2B2622" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="23" r="2.2" fill="#FFFDF8" stroke="#2B2622" stroke-width="1.8"/><path d="M43 17c1.5 0 1.5 3 3 3M43 29c1.5 0 1.5-3 3-3" fill="none" stroke="#FF8A5B" stroke-width="2" stroke-linecap="round"/></svg>'
+  },
+  'ic:scale': {
+    label: '体脂秤', alt: '⚖️',
+    svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="6" fill="#DEF3EF" stroke="#2B2622" stroke-width="2.4"/><rect x="13" y="15" width="22" height="11" rx="3" fill="#FFFDF8" stroke="#2B2622" stroke-width="2"/><path d="M18 20.5h12" fill="none" stroke="#4FB3A9" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="33" r="2" fill="#FFCB57" stroke="#2B2622" stroke-width="1.6"/><circle cx="36" cy="33" r="2" fill="#FFCB57" stroke="#2B2622" stroke-width="1.6"/></svg>'
+  }
+};
+
+/* 分组拟物图标库：每项 [存储值, 名称提示] */
+const ICON_GROUPS = [
+  { name: '数码电器', list: [
+    ['📱','手机'], ['💻','笔记本电脑'], ['ic:tablet','平板'], ['🖥️','显示器'], ['⌨️','键盘'],
+    ['🖱️','鼠标'], ['🎧','耳机'], ['📷','相机'], ['⌚','手表'], ['🎮','游戏机'],
+    ['📺','电视'], ['🖨️','打印机'], ['🔋','电池'], ['🔌','充电器'],
+    ['💡','台灯'], ['ic:dryer','吹风机'], ['ic:scale','体脂秤'], ['🧹','扫把']
+  ]},
+  { name: '服饰鞋包', list: [
+    ['👕','衣服'], ['👔','衬衫'], ['👖','裤子'], ['🧥','外套'], ['👗','裙子'],
+    ['🧦','袜子'], ['👟','运动鞋'], ['👞','皮鞋'], ['🥾','靴子'], ['🧢','帽子'],
+    ['🕶️','墨镜'], ['🎒','背包'], ['👜','手提包'], ['🧣','围巾'], ['🧤','手套'], ['💍','戒指']
+  ]},
+  { name: '家居家具', list: [
+    ['🪑','椅子'], ['ic:desk','桌子'], ['🛋️','沙发'], ['🛏️','床'], ['🚪','门'],
+    ['🪟','窗户'], ['🪞','镜子'], ['🪴','绿植'], ['🧺','收纳篮'], ['🗑️','垃圾桶'],
+    ['🕯️','蜡烛'], ['🧻','纸巾'], ['🪥','牙刷'], ['🧴','洗护'], ['🧼','肥皂'], ['🕰️','时钟']
+  ]},
+  { name: '厨房餐饮', list: [
+    ['☕','咖啡'], ['🍳','炒锅'], ['🍲','汤锅'], ['🥤','水杯'], ['🍶','奶瓶'],
+    ['🍽️','餐具'], ['🔪','刀具'], ['🥣','碗'], ['🍱','便当'], ['🫖','茶壶'],
+    ['🍰','甜点'], ['🍎','水果'], ['🧂','调料'], ['🧊','冰箱']
+  ]},
+  { name: '出行运动', list: [
+    ['🚗','汽车'], ['🚲','自行车'], ['🛵','电动车'], ['🚌','公交'], ['🚄','高铁'],
+    ['✈️','飞机'], ['⛽','加油'], ['🗺️','地图'], ['🏋️','健身'], ['⚽','足球'],
+    ['🏀','篮球'], ['🏸','羽毛球'], ['🎣','钓鱼'], ['⛺','帐篷'], ['🌂','雨伞']
+  ]},
+  { name: '其他常用', list: [
+    ['📦','纸箱'], ['📁','文件夹'], ['🛒','购物车'], ['💊','药品'], ['💄','美妆'],
+    ['📚','书本'], ['✏️','文具'], ['🧸','玩偶'], ['🎁','礼物'], ['🎵','音乐'],
+    ['🧾','小票'], ['🔧','工具'], ['💰','钱包'], ['🐱','宠物'], ['🔑','钥匙']
+  ]}
+];
+const ICON_LABELS = {};
+const EMOJIS = [];
+ICON_GROUPS.forEach(g => g.list.forEach(([v, label]) => {
+  ICON_LABELS[v] = label;
+  if (!EMOJIS.includes(v)) EMOJIS.push(v);
+}));
+function iconHtml(val, fallback) {
+  const v = val || fallback || '📦';
+  return CUSTOM_ICONS[v]
+    ? `<span class="ic-svg" title="${esc(CUSTOM_ICONS[v].label)}">${CUSTOM_ICONS[v].svg}</span>`
+    : `<span>${esc(v)}</span>`;
+}
+function iconAlt(val, fallback) {
+  const v = val || fallback || '📦';
+  return CUSTOM_ICONS[v] ? CUSTOM_ICONS[v].alt : v;
+}
+function iconLabel(val, fallback) {
+  const v = val || fallback || '📦';
+  return CUSTOM_ICONS[v] ? CUSTOM_ICONS[v].label : v;
+}
+/** 渲染分组图标选择器：tabsSel 为分组标签，rowSel 为图标按钮容器 */
+function renderIconPicker(rowSel, tabsSel, current, groupIdx) {
+  const tabs = $(tabsSel), row = $(rowSel);
+  if (!tabs || !row) return;
+  tabs.innerHTML = ICON_GROUPS.map((g, i) =>
+    `<button type="button" class="icon-tab ${i === groupIdx ? 'on' : ''}" data-group="${i}">${esc(g.name)}</button>`).join('');
+  row.innerHTML = ICON_GROUPS[groupIdx].list.map(([v, label]) =>
+    `<button type="button" data-emoji="${esc(v)}" title="${esc(label)}" class="${v === current ? 'on' : ''}">${iconHtml(v)}</button>`).join('');
+}
 
 const BG_PRESETS = [
   { id:'cream', name:'奶油点点', color:'#FFFBF2',
@@ -1460,6 +1670,8 @@ let statOpen = null;      // 概览里当前展开的面板：items / cost / top
 let editingId = null;
 let pendingBlob = null;   // 本次编辑新选的图片
 let pendingEmoji = '📦';
+let itemIconGroup = 0;    // 物品弹窗当前图标分组
+let catIconGroup = 0;     // 分类弹窗当前图标分组
 let activeTab = 'home';   // home / categories / settings
 let editingCatId = null;
 let pendingCatEmoji = '💻';
@@ -2037,7 +2249,7 @@ function metricsRowsHtml(item) {
 function catBadgeHtml(item) {
   const c = catById(item.catId);
   return c
-    ? `<span class="cat-badge" data-act="cat-quick" data-id="${item.id}" title="点击更换分类">${esc(c.emoji || '📁')} ${esc(c.name)}</span> · `
+    ? `<span class="cat-badge" data-act="cat-quick" data-id="${item.id}" title="点击更换分类">${iconHtml(c.emoji, '📁')} ${esc(c.name)}</span> · `
     : `<span class="cat-badge none" data-act="cat-quick" data-id="${item.id}" title="点击设置分类">+ 未分类</span> · `;
 }
 
@@ -2064,7 +2276,7 @@ function cardHtml(item, sparkSc) {
   const cachedUrl = item.imgKey ? urlCache.get(item.imgKey) : null;
   const thumbInner = item.imgKey
     ? `<img ${cachedUrl ? `src="${cachedUrl}"` : `data-img="${esc(item.imgKey)}"`} alt="">`
-    : `<span>${esc(item.emoji || '📦')}</span>`;
+    : iconHtml(item.emoji, '📦');
   const timesM = item.metrics.find(x => x.kind === 'times');
   const dayDirty = touchedToday(item);
 
@@ -2127,7 +2339,7 @@ function compactHtml(item) {
   const cachedUrl = item.imgKey ? urlCache.get(item.imgKey) : null;
   const thumbInner = item.imgKey
     ? `<img ${cachedUrl ? `src="${cachedUrl}"` : `data-img="${esc(item.imgKey)}"`} alt="">`
-    : `<span>${esc(item.emoji || '📦')}</span>`;
+    : iconHtml(item.emoji, '📦');
   const timesM = item.metrics.find(x => x.kind === 'times');
   const dayDirty = touchedToday(item);
   const desc = m
@@ -2153,7 +2365,14 @@ function compactHtml(item) {
       ${timesM ? `<span class="quick-pill" data-act="step" data-id="${item.id}" data-mid="${timesM.id}" data-delta="1" role="button" title="记一次">+1</span>` : ''}
       ${dayDirty ? '<span class="dot-today" title="今日数据已更新"></span>' : ''}
     </button>
-    ${open ? `<div class="crow-body">
+    ${open ? crowBodyHtml(item) : ''}
+  </div>`;
+}
+
+/** 列表行展开内容：整页渲染与局部展开共用 */
+function crowBodyHtml(item) {
+  const dayDirty = touchedToday(item);
+  return `<div class="crow-body">
       <div class="crow-meta">
         <span class="cm-price"><i>购入价</i><b>¥${fmtMoney(item.price)}</b></span>
         <span class="cm-date"><i>购入于</i><b>${esc(item.buyDate || '—')}</b></span>
@@ -2164,8 +2383,7 @@ function compactHtml(item) {
         <button class="m-act" data-act="edit" data-id="${item.id}">编辑</button>
         ${dayDirty ? `<button class="m-act" data-act="restore-day" data-id="${item.id}">恢复到今日更新前</button>` : ''}
       </div>
-    </div>` : ''}
-  </div>`;
+    </div>`;
 }
 
 function render() {
@@ -2234,7 +2452,7 @@ function renderCatSel() {
   if (!sel) return;
   const cur = state.catFilter;
   sel.innerHTML = `<option value="all">全部分类</option><option value="none">未分类</option>`
-    + state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji || '📁')} ${esc(c.name)}</option>`).join('');
+    + state.categories.map(c => `<option value="${esc(c.id)}">${iconAlt(c.emoji, '📁')} ${esc(c.name)}</option>`).join('');
   sel.value = cur;
   if (sel.value !== cur) { state.catFilter = 'all'; sel.value = 'all'; }
 }
@@ -2246,7 +2464,7 @@ function statThumb(item) {
   const cached = item.imgKey ? urlCache.get(item.imgKey) : null;
   const inner = item.imgKey
     ? `<img ${cached ? `src="${cached}"` : `data-img="${esc(item.imgKey)}"`} alt="">`
-    : `<span>${esc(item.emoji || '📦')}</span>`;
+    : iconHtml(item.emoji, '📦');
   return `<span class="thumb sm sp-thumb">${inner}</span>`;
 }
 
@@ -2320,6 +2538,7 @@ $$('.stat.click').forEach(btn => {
   btn.addEventListener('click', () => {
     statOpen = statOpen === btn.dataset.sp ? null : btn.dataset.sp;
     renderStatPanel();
+    if (statOpen) playPop($('.stat-panel-in'));
   });
 });
 $('#spClose').addEventListener('click', () => {
@@ -2360,6 +2579,43 @@ function pulseMetric(id, mid) {
   pulse(`${scope} .price-block, ${scope} .crow-cost`);
 }
 
+/** 重新播放一次非线性弹出动画（先移除再强制重排） */
+function playPop(el, cls = 'pop-expand') {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/** 只更新被点开的那一张卡片，不动其他已展开卡片，避免它们的展开动画被重播 */
+function toggleCard(item, btn) {
+  const id = item.id;
+  const open = !openPanels.has(id);
+  open ? openPanels.add(id) : openPanels.delete(id);
+  const host = btn.closest('.card[data-id], .crow[data-id]');
+  if (!host) return;
+
+  if (host.classList.contains('crow')) {
+    host.classList.toggle('open', open);
+    const old = $('.crow-body', host);
+    if (old) old.remove();
+    if (open) {
+      host.insertAdjacentHTML('beforeend', crowBodyHtml(item));
+      playPop($('.crow-body', host));
+    }
+  } else {
+    const panel = $('.metrics-panel', host);
+    const toggleBtn = $('[data-act="toggle"]', host);
+    if (toggleBtn) toggleBtn.textContent = `${open ? '收起' : '算一算'} · ${item.metrics.length} 种算法`;
+    if (panel) {
+      panel.classList.toggle('open', open);
+      panel.innerHTML = open ? metricsRowsHtml(item) : '';
+      if (open) playPop(panel);
+    }
+  }
+  if (open) playPop($('.thumb', host), 'icon-pop');
+}
+
 $('#grid').addEventListener('click', e => {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
@@ -2369,8 +2625,7 @@ $('#grid').addEventListener('click', e => {
 
   switch (btn.dataset.act) {
     case 'toggle':
-      openPanels.has(id) ? openPanels.delete(id) : openPanels.add(id);
-      render();
+      toggleCard(item, btn);
       break;
     case 'edit':
       openItemModal(item);
@@ -2703,17 +2958,17 @@ function openItemModal(item) {
   $('#fPrice').value = item?.price ?? '';
   $('#fDate').value = item?.buyDate || todayStr();
   $('#fCat').innerHTML = `<option value="">未分类</option>`
-    + state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji || '📁')} ${esc(c.name)}</option>`).join('');
+    + state.categories.map(c => `<option value="${esc(c.id)}">${iconAlt(c.emoji, '📁')} ${esc(c.name)}</option>`).join('');
   $('#fCat').value = item?.catId || '';
   $('#thumbFile').value = '';
 
   const preview = $('#thumbPreview');
-  preview.innerHTML = item?.imgKey ? `<img data-img="${item.imgKey}" alt="">` : `<span>${pendingEmoji}</span>`;
+  preview.innerHTML = item?.imgKey ? `<img data-img="${item.imgKey}" alt="">` : iconHtml(pendingEmoji, '📦');
   hydrateImages();
 
-  // emoji 选择
-  $('#emojiRow').innerHTML = EMOJIS.map(e =>
-    `<button type="button" data-emoji="${e}" class="${e === pendingEmoji ? 'on' : ''}">${e}</button>`).join('');
+  // 分组拟物图标选择
+  itemIconGroup = Math.max(0, ICON_GROUPS.findIndex(g => g.list.some(([v]) => v === pendingEmoji)));
+  renderIconPicker('#emojiRow', '#iconTabs', pendingEmoji, itemIconGroup);
 
   // 计算方式
   const metrics = item?.metrics?.length
@@ -2809,14 +3064,20 @@ $('#btnAddMetric').addEventListener('click', () => {
   $('#metricRows').appendChild(node);
 });
 
-/* emoji / 图片 */
+/* 分组图标 / 图片 */
+$('#iconTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-group]');
+  if (!b) return;
+  itemIconGroup = Number(b.dataset.group) || 0;
+  renderIconPicker('#emojiRow', '#iconTabs', pendingEmoji, itemIconGroup);
+});
 $('#emojiRow').addEventListener('click', e => {
   const b = e.target.closest('[data-emoji]');
   if (!b) return;
   pendingEmoji = b.dataset.emoji;
   pendingBlob = null;
   $$('#emojiRow button').forEach(x => x.classList.toggle('on', x === b));
-  $('#thumbPreview').innerHTML = `<span>${pendingEmoji}</span>`;
+  $('#thumbPreview').innerHTML = iconHtml(pendingEmoji, '📦');
 });
 $('#thumbFile').addEventListener('change', async e => {
   const f = e.target.files?.[0];
@@ -2834,8 +3095,9 @@ $('#thumbClear').addEventListener('click', () => {
   pendingBlob = null;
   pendingEmoji = '📦';
   $('#thumbFile').value = '';
-  $('#thumbPreview').innerHTML = `<span>${pendingEmoji}</span>`;
-  $$('#emojiRow button').forEach(x => x.classList.toggle('on', x.dataset.emoji === '📦'));
+  $('#thumbPreview').innerHTML = iconHtml(pendingEmoji, '📦');
+  itemIconGroup = Math.max(0, ICON_GROUPS.findIndex(g => g.list.some(([v]) => v === pendingEmoji)));
+  renderIconPicker('#emojiRow', '#iconTabs', pendingEmoji, itemIconGroup);
 });
 
 /** 压缩到指定长边，保持高清又不至于爆存储 */
@@ -2951,24 +3213,32 @@ $('#btnSave').addEventListener('click', async () => {
 
 /* ---------------- 弹窗通用 ---------------- */
 function openModal(sel) {
-  $(sel).hidden = false;
+  const m = $(sel);
+  if (m._hideTimer) { clearTimeout(m._hideTimer); m._hideTimer = null; }
+  m.classList.remove('closing');
+  m.hidden = false;
   document.body.style.overflow = 'hidden';
   document.body.classList.add('has-modal');
 }
-function closeModal(sel) {
-  $(sel).hidden = true;
-  document.body.style.overflow = '';
-  document.body.classList.remove('has-modal');
-  if (window.closeNumKbd) window.closeNumKbd();
-}
-$$('.modal').forEach(m => {
-  m.addEventListener('click', e => {
-    if (e.target.closest('[data-close]')) {
-      m.hidden = true;
+function hideModal(m) {
+  if (!m || m.hidden || m.classList.contains('closing')) return;
+  m.classList.add('closing');
+  m._hideTimer = setTimeout(() => {
+    m._hideTimer = null;
+    m.hidden = true;
+    m.classList.remove('closing');
+    const anyOpen = $$('.modal').some(x => !x.hidden && !x.classList.contains('closing'));
+    if (!anyOpen) {
       document.body.style.overflow = '';
       document.body.classList.remove('has-modal');
       if (window.closeNumKbd) window.closeNumKbd();
     }
+  }, 180);
+}
+function closeModal(sel) { hideModal($(sel)); }
+$$('.modal').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) hideModal(m);
   });
 });
 document.addEventListener('keydown', e => {
@@ -3241,11 +3511,21 @@ $('#btnClearAll').addEventListener('click', async () => {
 /* ---------------- 底部标签栏与页面切换 ---------------- */
 const TABS = ['home', 'categories', 'settings'];
 function setTab(tab) {
+  const fromIdx = TABS.indexOf(activeTab);
   activeTab = TABS.includes(tab) ? tab : 'home';
+  const toIdx = TABS.indexOf(activeTab);
   TABS.forEach(t => {
     const page = $('#view' + t[0].toUpperCase() + t.slice(1));
-    if (page) page.hidden = t !== activeTab;
+    if (page) {
+      page.hidden = t !== activeTab;
+      page.classList.remove('slide-from-right', 'slide-from-left');
+    }
   });
+  const cur = $('#view' + activeTab[0].toUpperCase() + activeTab.slice(1));
+  if (cur && fromIdx !== toIdx) {
+    void cur.offsetWidth;
+    cur.classList.add(toIdx > fromIdx ? 'slide-from-right' : 'slide-from-left');
+  }
   $$('#tabBar .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === activeTab));
   $('#catSuggest').hidden = true;
   if (activeTab === 'settings') syncBackupUi();
@@ -3275,7 +3555,7 @@ function itemThumbHtml(item) {
   const cached = item.imgKey ? urlCache.get(item.imgKey) : null;
   const inner = item.imgKey
     ? `<img ${cached ? `src="${cached}"` : `data-img="${esc(item.imgKey)}"`} alt="">`
-    : `<span>${esc(item.emoji || '📦')}</span>`;
+    : iconHtml(item.emoji, '📦');
   return `<span class="thumb sm" title="${esc(item.name)}">${inner}</span>`;
 }
 
@@ -3308,9 +3588,9 @@ function renderCatSuggest(q) {
   const s = (q || '').trim();
   if (!s) { el.hidden = true; el.innerHTML = ''; return; }
   const cats = state.categories.filter(c => fuzzyHit(c.name, s)).slice(0, 5)
-    .map(c => `<button type="button" class="suggest-row" data-suggest="${esc(c.name)}"><span>${esc(c.emoji || '📁')}</span><b>${esc(c.name)}</b><i>分类</i></button>`);
+    .map((c, idx) => `<button type="button" class="suggest-row" style="--i:${idx}" data-suggest="${esc(c.name)}">${iconHtml(c.emoji, '📁')}<b>${esc(c.name)}</b><i>分类</i></button>`);
   const items = state.items.filter(i => fuzzyHit(i.name, s)).slice(0, 4)
-    .map(i => `<button type="button" class="suggest-row" data-suggest="${esc(i.name)}"><span>${esc(i.emoji || '📦')}</span><b>${esc(i.name)}</b><i>物品</i></button>`);
+    .map((i, idx) => `<button type="button" class="suggest-row" style="--i:${cats.length + idx}" data-suggest="${esc(i.name)}">${iconHtml(i.emoji, '📦')}<b>${esc(i.name)}</b><i>物品</i></button>`);
   el.innerHTML = cats.concat(items).length
     ? cats.concat(items).join('')
     : '<div class="suggest-none">没有匹配的提示词，直接回车即可搜索</div>';
@@ -3324,40 +3604,57 @@ function setCatSearch(q, hideSuggest = true) {
   renderCatGrid();
   if (!hideSuggest) renderCatSuggest(q);
 }
+const openCatCards = new Set();   // 分类页原地展开的卡片（会话内状态）
 function renderCatGrid() {
   const el = $('#catGrid');
   if (!el) return;
   const q = (state.catQ || '').trim();
   const matched = state.categories.filter(c =>
-    !q || fuzzyHit(c.name, q) || fuzzyHit(c.emoji || '', q) ||
+    !q || fuzzyHit(c.name, q) || fuzzyHit(iconLabel(c.emoji, '📁'), q) ||
     state.items.some(i => i.catId === c.id && fuzzyHit(i.name, q))
   );
   const cards = matched.map(c => {
     const items = state.items.filter(i => i.catId === c.id);
     const total = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
-    const thumbs = items.slice(0, 6).map(itemThumbHtml).join('');
-    const more = items.length > 6 ? `<span class="more">+${items.length - 6}</span>` : '';
-    return `<div class="cat-card" data-cat-open="${esc(c.id)}" title="点卡片查看这一类每件物品的详情">
+    const itemRows = items.map((i, idx) => `
+      <div class="cat-item-row" style="--i:${idx}">
+        ${itemThumbHtml(i)}
+        <span class="cat-item-name" title="${esc(i.name)}">${esc(i.name)}</span>
+        <span class="cat-item-price">¥${fmtNum(i.price)}</span>
+        <button class="cat-item-rm" type="button" data-cat-remove="${esc(i.id)}" title="移到未分类">移出</button>
+      </div>`).join('');
+    const open = openCatCards.has(c.id);
+    return `<div class="cat-card ${open ? 'open' : ''}" data-cat-open="${esc(c.id)}" title="点卡片展开或收起">
       <div class="cat-top">
-        <div class="cat-icon" style="background:${esc(c.color || CAT_COLORS[0])}">${esc(c.emoji || '📁')}</div>
-        <div class="cat-info">
-          <h3>${esc(c.name)}</h3>
-          <p>${items.length} 件 · 合计 ¥${fmtNum(Math.round(total))} · 点卡片看详情</p>
+        <div class="cat-icon" style="background:${esc(c.color || CAT_COLORS[0])}">${iconHtml(c.emoji, '📁')}</div>
+        <div class="cat-info"><h3>${esc(c.name)}</h3></div>
+      </div>
+      <div class="cat-detail"><div class="cat-detail-inner">
+        <div class="cat-info"><p>${items.length} 件 · 合计 ¥${fmtNum(Math.round(total))}</p></div>
+        <div class="cat-items">${itemRows || '<span class="cat-empty">还没有物品，点下方「+ 归类物品」挪进来</span>'}</div>
+        <div class="cat-actions">
+          <button class="btn ghost sm" data-cat-act="edit" data-id="${esc(c.id)}">编辑</button>
+          <button class="btn ghost sm" data-cat-act="del" data-id="${esc(c.id)}">删除</button>
         </div>
-      </div>
-      <div class="cat-thumbs">${thumbs || '<span class="cat-empty">还没有物品，点下方「管理物品」挪进来</span>'}${more}</div>
-      <div class="cat-actions">
-        <button class="btn ghost sm" data-cat-act="items" data-id="${esc(c.id)}">管理物品</button>
-        <button class="btn ghost sm" data-cat-act="edit" data-id="${esc(c.id)}">编辑</button>
-        <button class="btn ghost sm" data-cat-act="del" data-id="${esc(c.id)}">删除</button>
-      </div>
+        <div class="cat-links">
+          <button type="button" data-cat-act="assign" data-id="${esc(c.id)}">+ 归类物品</button>
+          <button type="button" data-cat-act="view" data-id="${esc(c.id)}">看详情 →</button>
+        </div>
+      </div></div>
     </div>`;
   });
   if (!state.categories.length) cards.push('<p class="note">还没有自定义分类，点右上角「新建分类」创建一个吧。</p>');
   else if (!matched.length) cards.push(`<div class="cat-empty-result">没有找到和「${esc(q)}」相关的分类或物品<button class="btn ghost sm" type="button" data-cat-clear>清除搜索</button></div>`);
   el.innerHTML = cards.join('');
+  $$('.cat-card.open', el).forEach(setCatDetailHeight);
   renderCatHints();
   hydrateImages();
+}
+
+/** 按实际内容高度设置展开上限，收起时从真实高度平滑缩回，不再空跑 */
+function setCatDetailHeight(card) {
+  const inner = $('.cat-detail-inner', card);
+  if (inner) card.style.setProperty('--detail-h', inner.scrollHeight + 'px');
 }
 
 $('#catSearch').addEventListener('input', e => setCatSearch(e.target.value, false));
@@ -3387,80 +3684,102 @@ function viewCategoryItems(catId) {
   toast(c ? `已展开「${c.name}」的全部物品详情` : '已查看未分类物品');
 }
 
+/** 网格重排顺移：记录旧位置 → 改布局 → 让其余卡片从旧位置平滑滑到新位置 */
+function flipCatCards(mutate, exclude) {
+  const cards = $$('#catGrid .cat-card');
+  const before = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+  // 连点时先清掉进行中的位移，让 before 取到当前视觉位置，动画可无缝接续
+  cards.forEach(c => {
+    clearTimeout(c._flipT);
+    c.style.transition = '';
+    c.style.transform = '';
+  });
+  mutate();
+  const moved = [];
+  cards.forEach(c => {
+    if (c === exclude) return;
+    const b = before.get(c);
+    if (!b) return;
+    const a = c.getBoundingClientRect();
+    const dx = b.left - a.left, dy = b.top - a.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    c.style.transition = 'none';
+    c.style.transform = `translate(${dx}px, ${dy}px)`;
+    moved.push(c);
+  });
+  if (!moved.length) return;
+  void $('#catGrid').offsetWidth;   // 强制应用起始位移
+  requestAnimationFrame(() => {
+    moved.forEach(c => {
+      c.style.transition = 'transform .42s cubic-bezier(.22,1,.36,1)';
+      c.style.transform = '';
+      c._flipT = setTimeout(() => { c.style.transition = ''; }, 440);
+    });
+  });
+}
+
 $('#catGrid').addEventListener('click', e => {
   if (e.target.closest('[data-cat-clear]')) return setCatSearch('');
+  const rm = e.target.closest('[data-cat-remove]');
+  if (rm) {
+    const item = state.items.find(i => i.id === rm.dataset.catRemove);
+    if (!item) return;
+    item.catId = null;
+    touchItem(item);
+    markUpdated(); save(); render();
+    toast(`已把「${item.name}」移到未分类`);
+    return;
+  }
   const btn = e.target.closest('[data-cat-act]');
   if (btn) {
     const act = btn.dataset.catAct;
     const id = btn.dataset.id;
     const c = catById(id);
-    if (act === 'items' && c) return openCatItemsModal(c.id);
     if (act === 'edit' && c) return openCatModal(c);
     if (act === 'del' && c) {
       const n = state.items.filter(i => i.catId === c.id).length;
       if (!confirm(`删除分类「${c.name}」？里面的 ${n} 件物品会变成「未分类」，不会被删除。`)) return;
       state.categories = state.categories.filter(x => x.id !== c.id);
       state.items.forEach(i => { if (i.catId === c.id) i.catId = null; });
+      openCatCards.delete(c.id);
       if (state.catFilter === c.id) state.catFilter = 'all';
       markUpdated(); save(); render();
       toast('分类已删除，物品已移到未分类');
       return;
     }
-    if (act === 'assign') return openAssignModal(id || null, null);
+    if (act === 'assign' && c) return openAssignModal(c.id, null);
+    if (act === 'view' && c) return viewCategoryItems(c.id);
     return;
   }
-  if (e.target.closest('.cat-actions')) return;
+  if (e.target.closest('.cat-actions, .cat-links, .cat-item-row')) return;
   const card = e.target.closest('.cat-card[data-cat-open]');
-  if (card) viewCategoryItems(card.dataset.catOpen);
-});
-
-/* ---------- 分类物品管理：逐件移出到未分类 ---------- */
-let managingCatId = null;
-function renderCatItemsList() {
-  const c = catById(managingCatId);
-  const items = state.items.filter(i => i.catId === managingCatId);
-  $('#ciTitle').textContent = `「${c ? c.name : ''}」里的物品`;
-  $('#ciDesc').textContent = `共 ${items.length} 件 · 点「移出」只把它们放到未分类，不会删除物品本身。`;
-  $('#ciList').innerHTML = items.length
-    ? items.map(i => {
-        const ts = itemUpdatedAt(i);
-        return `<div class="ci-row" data-ci-id="${esc(i.id)}">
-          ${itemThumbHtml(i)}
-          <div class="pick-info"><b>${esc(i.name)}</b><i>¥${fmtNum(i.price)}${ts ? ` · ${fmtDate(ts)} 更新` : ''}</i></div>
-          <button class="ci-remove" type="button" data-ci-remove="${esc(i.id)}">移出</button>
-        </div>`;
-      }).join('')
-    : '<p class="cat-empty">这一类还没有物品，点下方「归类更多物品」添加。</p>';
-  hydrateImages();
-}
-function openCatItemsModal(catId) {
-  managingCatId = catId;
-  renderCatItemsList();
-  openModal('#catItemsModal');
-}
-$('#ciList').addEventListener('click', e => {
-  const btn = e.target.closest('[data-ci-remove]');
-  if (!btn) return;
-  const item = state.items.find(i => i.id === btn.dataset.ciRemove);
-  if (!item) return;
-  item.catId = null;
-  touchItem(item);
-  markUpdated(); save(); render();
-  renderCatItemsList();
-  toast(`已把「${item.name}」移到未分类`);
-});
-$('#ciAddBtn').addEventListener('click', () => {
-  closeModal('#catItemsModal');
-  openAssignModal(managingCatId, null);
-});
-$('#ciViewBtn').addEventListener('click', () => {
-  closeModal('#catItemsModal');
-  viewCategoryItems(managingCatId);
+  if (card) {
+    const id = card.dataset.catOpen;
+    const open = !openCatCards.has(id);
+    const inner = $('.cat-detail-inner', card);
+    if (open) {
+      clearTimeout(card._collapseT);
+      card.classList.remove('collapsing');
+      setCatDetailHeight(card);
+    } else if (inner) {
+      inner.classList.remove('pop-expand');
+      card.classList.add('collapsing');
+      clearTimeout(card._collapseT);
+      card._collapseT = setTimeout(() => card.classList.remove('collapsing'), 360);
+    }
+    flipCatCards(() => {
+      open ? openCatCards.add(id) : openCatCards.delete(id);
+      card.classList.toggle('open', open);
+      card.classList.remove('jelly');
+      void card.offsetWidth;   // 触发重排，让每次点击都能重新播放弹出动画
+      card.classList.add('jelly');
+      if (open) playPop(inner);
+    }, card);
+  }
 });
 
 function renderCatPickers() {
-  $('#catEmojiRow').innerHTML = EMOJIS.map(e =>
-    `<button type="button" data-emoji="${e}" class="${e === pendingCatEmoji ? 'on' : ''}">${e}</button>`).join('');
+  renderIconPicker('#catEmojiRow', '#catIconTabs', pendingCatEmoji, catIconGroup);
   $('#catColorRow').innerHTML = CAT_COLORS.map(col =>
     `<button type="button" data-color="${col}" class="${col === pendingCatColor ? 'on' : ''}" style="background:${col}"></button>`).join('');
 }
@@ -3468,6 +3787,7 @@ function openCatModal(cat) {
   editingCatId = cat ? cat.id : null;
   pendingCatEmoji = cat?.emoji || '💻';
   pendingCatColor = cat?.color || CAT_COLORS[0];
+  catIconGroup = Math.max(0, ICON_GROUPS.findIndex(g => g.list.some(([v]) => v === pendingCatEmoji)));
   $('#catModalTitle').textContent = cat ? '编辑分类' : '新建分类';
   $('#fCatName').value = cat?.name || '';
   renderCatPickers();
@@ -3490,6 +3810,12 @@ $('#btnSaveCat').addEventListener('click', () => {
   closeModal('#catModal');
   render();
   toast(editingCatId ? '分类已更新' : '分类已创建');
+});
+$('#catIconTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-group]');
+  if (!b) return;
+  catIconGroup = Number(b.dataset.group) || 0;
+  renderCatPickers();
 });
 $('#catEmojiRow').addEventListener('click', e => {
   const b = e.target.closest('[data-emoji]');
@@ -3524,7 +3850,7 @@ function openAssignModal(targetCatId, singleItemId) {
     const opts = [{ id: null, name: '未分类', emoji: '📦' }, ...state.categories];
     $('#pickList').innerHTML = opts.map(c => `
       <div class="pick-row ${item.catId === c.id ? 'on' : ''}" data-pick-cat="${esc(c.id || '')}">
-        <span style="font-size:19px">${esc(c.emoji || '📦')}</span>
+        <span style="font-size:19px">${iconHtml(c.emoji, '📦')}</span>
         <div class="pick-info"><b>${esc(c.name)}</b></div>
         ${item.catId === c.id ? '<span class="m-tag">当前</span>' : ''}
       </div>`).join('');
@@ -3667,7 +3993,11 @@ function demoItems() {
   let fresh = false;           // 刚打开键盘、还没敲过键
 
   function sync() {
-    if (target) valEl.textContent = target.value || '0';
+    if (!target) return;
+    valEl.textContent = target.value || '0';
+    valEl.classList.remove('nk-bump');
+    void valEl.offsetWidth;
+    valEl.classList.add('nk-bump');
   }
 
   function open(inp) {
@@ -3731,6 +4061,9 @@ function demoItems() {
     const b = e.target.closest('[data-k]');
     if (!b) return;
     e.preventDefault();
+    b.classList.remove('nk-tap');
+    void b.offsetWidth;
+    b.classList.add('nk-tap');
     type(b.dataset.k);
   });
   $('#nkDone').addEventListener('pointerdown', e => { e.preventDefault(); close(true); });
