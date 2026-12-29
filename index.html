@@ -40,21 +40,28 @@
 
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-/* 关掉双击缩放：连续点按钮不再触发页面放大（捏合缩放保留） */
-html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+/* 关掉双击缩放：连续点按钮不再触发页面放大（捏合缩放保留）
+   横向裁剪放在 html 上：body 挂 overflow-x:hidden 会让 iOS Safari 把 fixed 背景层
+   当成相对 body 定位，滚动/地址栏伸缩时顶部就会露出一块空白 */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;overflow-x:hidden;background-color:var(--cream)}
 body{
   font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color:var(--ink);
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
-  overflow-x:hidden;
+  min-height:100dvh;
 }
 button{font-family:inherit}
 svg{flex:none}
 
 /* ---------- 背景层 ---------- */
 .bg-layer{
-  position:fixed;inset:-24px;z-index:-2;
+  position:fixed;
+  /* 顶部按安全区多铺一层，覆盖刘海/状态栏与地址栏伸缩时的空隙 */
+  top:calc(-1 * max(48px, env(safe-area-inset-top, 0px)));
+  left:-24px;right:-24px;
+  bottom:calc(-1 * max(48px, env(safe-area-inset-bottom, 0px)));
+  z-index:0;pointer-events:none;
   background-color:var(--cream);
   background-image:radial-gradient(#EFE1CD 1.7px, transparent 1.7px);
   background-size:24px 24px;
@@ -71,6 +78,7 @@ svg{flex:none}
 
 /* ---------- 布局 ---------- */
 .app{
+  position:relative;z-index:1;
   max-width:1080px;margin:0 auto;padding:30px 20px 118px;
   /* iPhone 主屏全屏模式：避开刘海/状态栏、底部标签栏与小横条 */
   padding-top:calc(30px + env(safe-area-inset-top));
@@ -307,6 +315,7 @@ svg{flex:none}
 .drag-handle{
   flex:none;display:grid;place-items:center;width:26px;height:30px;
   color:var(--ink-3);cursor:grab;touch-action:none;border-radius:7px;
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
 }
 .drag-handle:hover{color:var(--ink);background:#F4EDE1}
 .drag-handle svg{width:17px;height:17px;pointer-events:none}
@@ -314,14 +323,19 @@ svg{flex:none}
   z-index:50;pointer-events:none;opacity:.96;
   box-shadow:0 16px 30px -12px rgba(43,38,34,.5) !important;
   transform:scale(1.02);
+  /* 关闭 .card 的 transform 过渡，否则每一帧跟随位移都会被缓动拖慢，看起来不跟手 */
+  transition:none !important;
   will-change:transform;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
   cursor:grabbing;
+  user-select:none;-webkit-user-select:none;
 }
 /* 拖动时卡片跟随手，取消 hover 位移，免得影响位置计算 */
+.grid.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .grid.is-dragging .card:hover,
 .grid.is-dragging .crow:hover{transform:none;box-shadow:var(--pop)}
+body.is-dragging{cursor:grabbing}
 /* 落点占位槽 */
 .drag-ph{
   border:2px dashed #F0A277;border-radius:var(--r-lg);
@@ -611,12 +625,13 @@ svg{flex:none}
 .field{display:block}
 .field span{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
 .field input,.select.wide{
-  width:100%;height:42px;border:1.8px solid var(--line);border-radius:var(--r-sm);
+  width:100%;min-width:0;max-width:100%;height:42px;border:1.8px solid var(--line);border-radius:var(--r-sm);
   background:#fff;padding:0 11px;font-size:14px;color:var(--ink);outline:none;
   transition:.15s;font-family:inherit;
 }
 .field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,138,91,.16)}
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row-2 .field{min-width:0}
 
 .section{margin-top:20px;padding-top:16px;border-top:1.8px dashed var(--line)}
 .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -825,7 +840,10 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   .chips{grid-column:1/-1;width:100%}
   .chip{flex:1;text-align:center}
   .sheet{max-height:92vh}
-  .sheet-body{padding:15px}
+  .sheet-body{padding:15px;overflow-x:hidden}
+  /* 手机上日期控件有固有最小宽度，两列会被撑出弹窗；改为各占一行更稳妥 */
+  .row-2{grid-template-columns:1fr}
+  #fDate{padding:0 8px}
   .bg-presets{grid-template-columns:repeat(3,1fr)}
 }
 
@@ -2772,20 +2790,45 @@ $('#dirBtn').addEventListener('click', () => {
     autoScroll = { id: requestAnimationFrame(autoScrollStep), speed, last: 0 };
   }
 
+  /** 指针位置 → 目标插入索引（其余卡片按显示顺序，不含被拖卡） */
+  function pickDropIndex(cx, cy, rects) {
+    if (!rects.length) return 0;
+    // 单列（紧凑列表视图，或手机端单列卡片视图）：按每张卡的纵向中线判断即可
+    const multiCol = rects.length > 1 && rects.some(r => Math.abs(r.left - rects[0].left) > 10);
+    if (!multiCol) {
+      for (let k = 0; k < rects.length; k++) {
+        const r = rects[k];
+        if (cy < r.top + r.height / 2) return k;
+      }
+      return rects.length;
+    }
+    // 多列网格：同一行卡片顶边相同，只看 cy 会永远落到行首或行尾。
+    // 先找离指针最近的卡片，再按偏离其中心的主轴（左右 / 上下）决定插在它前面还是后面
+    let best = 0, bestD = Infinity;
+    for (let k = 0; k < rects.length; k++) {
+      const r = rects[k];
+      const nx = Math.max(r.left - cx, 0, cx - r.right);
+      const ny = Math.max(r.top - cy, 0, cy - r.bottom);
+      const d = Math.hypot(nx, ny) +
+        Math.hypot((cx - (r.left + r.width / 2)) / r.width, (cy - (r.top + r.height / 2)) / r.height) * 0.15;
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    const r = rects[best];
+    const dx = (cx - (r.left + r.width / 2)) / r.width;
+    const dy = (cy - (r.top + r.height / 2)) / r.height;
+    const after = Math.abs(dx) >= Math.abs(dy) ? dx > 0 : dy > 0;
+    return best + (after ? 1 : 0);
+  }
+
   /** 卡片跟随指针 + 重算插入位置（指针移动与自动滚动共用） */
   function updateDrag(cx, cy) {
     if (!drag || !grid.contains(drag.el)) return;
-    drag.el.style.left = (cx - drag.dx) + 'px';
-    drag.el.style.top = (cy - drag.dy) + 'px';
-    // 指针位置 → 目标插入索引（其余卡片按显示顺序，不含被拖卡）
+    // 用 GPU transform 跟随指针位移：不触发重排，且内联 transform 优先级高于 hover 规则，
+    // 桌面端鼠标快速移动时也不会被 CSS 覆盖或受 fixed 包含块影响
+    drag.el.style.transform = `translate3d(${cx - drag.sx}px, ${cy - drag.sy}px, 0) scale(1.02)`;
     const others = $$('#grid > [data-id]').filter(c => c !== drag.el);
     const rects = others.map(c => c.getBoundingClientRect());
-    let ti = rects.length;
-    for (let k = 0; k < rects.length; k++) {
-      const r = rects[k];
-      if (cy < r.top + r.height / 2) { ti = k; break; }
-    }
-    slotTo(ti);
+    slotTo(pickDropIndex(cx, cy, rects));
   }
 
   let pending = null;        // 手柄已按下、还没真正拖动
@@ -2802,8 +2845,12 @@ $('#dirBtn').addEventListener('click', () => {
     const el = handle.closest('.card[data-id], .crow[data-id]');
     if (!el) return;
     e.preventDefault();   // 阻止触屏滚动与 click 误触发
+    // 捕获指针：桌面端鼠标快速拖出卡片/窗口时也不会丢 pointermove
+    try { handle.setPointerCapture(e.pointerId); } catch {}
     pending = { el, x: e.clientX, y: e.clientY };
   });
+  // 阻止浏览器原生 HTML5 拖拽/文本拖选抢走指针（会导致卡片突然不跟手）
+  document.addEventListener('dragstart', e => e.preventDefault());
 
   /** 真正进入拖拽：卡片浮起跟随手指，原位留下占位槽 */
   function beginDrag(e) {
@@ -2816,11 +2863,13 @@ $('#dirBtn').addEventListener('click', () => {
     el.before(ph);
     Object.assign(el.style, {
       position: 'fixed', left: rect.left + 'px', top: rect.top + 'px',
-      width: rect.width + 'px', height: rect.height + 'px'
+      width: rect.width + 'px', height: rect.height + 'px',
+      transform: 'translate3d(0px, 0px, 0) scale(1.02)'
     });
     el.classList.add('dragging');
     grid.classList.add('is-dragging');
-    drag = { el, id: el.dataset.id, ph, dx: e.clientX - rect.left, dy: e.clientY - rect.top, cx: e.clientX, cy: e.clientY, ti: null };
+    document.body.classList.add('is-dragging');
+    drag = { el, id: el.dataset.id, ph, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ti: null };
     updateDrag(e.clientX, e.clientY);
   }
 
@@ -2838,6 +2887,7 @@ $('#dirBtn').addEventListener('click', () => {
       drag = null;
       stopAutoScroll();
       grid.classList.remove('is-dragging');
+      document.body.classList.remove('is-dragging');
       dead.classList.remove('dragging');
       dead.style.cssText = '';
       dead.remove();
@@ -2862,6 +2912,7 @@ $('#dirBtn').addEventListener('click', () => {
     lastDragEnd = Date.now();
     stopAutoScroll();
     grid.classList.remove('is-dragging');
+    document.body.classList.remove('is-dragging');
 
     // 落点索引 = 占位槽前面还有几张卡（占位槽必须是 grid 的直接子元素才算数）
     let dropIdx = null;
@@ -3260,7 +3311,15 @@ function applyBg() {
   layer.style.filter = `blur(${bg.blur || 0}px)`;
   layer.style.setProperty('--fade', `rgba(255,251,242,${(bg.fade ?? 42) / 100})`);
 
+  // 同步给 html 与状态栏：即使 iOS 在顶部/回弹时露出画布，也是同一底色而非白块
+  const syncBase = color => {
+    document.documentElement.style.backgroundColor = color;
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', color);
+  };
+
   if (bg.mode === 'photo') {
+    syncBase('#FFFBF2');
     imageUrl(bg.photoKey).then(url => {
       if (url) { layer.style.backgroundImage = `url("${url}")`; layer.style.backgroundColor = '#FFFBF2'; }
     });
@@ -3270,6 +3329,7 @@ function applyBg() {
     layer.style.backgroundSize = p.size;
     layer.style.backgroundPosition = p.pos;
     layer.style.backgroundColor = p.color;
+    syncBase(p.color);
   }
 
   $$('#bgPresets button').forEach(b => b.classList.toggle('on',
