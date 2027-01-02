@@ -946,23 +946,54 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
   100%{opacity:.2;transform:translateY(-8px)}
 }
 .cat-info p{margin:2px 0 0;font-size:11px;color:var(--ink-3)}
-.cat-items{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto;padding-right:2px}
-.cat-item-row{
-  display:flex;align-items:center;gap:6px;padding:5px 6px;
-  border:1.4px solid var(--line);border-radius:10px;background:#fff;min-width:0;
+.cat-items{display:flex;flex-direction:column;gap:7px;max-height:min(52vh, 440px);overflow-y:auto;padding-right:2px}
+/* 分类展开里的物品迷你卡片：和主页卡片一样展示购入价与均摊花费 */
+.cat-item-card{
+  border:1.5px solid var(--line);border-radius:13px;background:#fff;
+  padding:8px 10px;min-width:0;
 }
 /* 展开卡片时，物品逐条轻轻浮现 */
-.cat-card.open .cat-item-row{
+.cat-card.open .cat-item-card{
   animation:itemFadeIn .24s cubic-bezier(.22,1,.36,1) both;
   animation-delay:calc(var(--i, 0) * 32ms);
 }
+.cat-item-card.quiet{animation:none}
 @keyframes itemFadeIn{
   0%{opacity:0;transform:translateY(6px)}
   100%{opacity:1;transform:none}
 }
-.cat-item-row .thumb.sm{width:26px;height:26px;border-radius:8px;font-size:13px;flex:none}
-.cat-item-name{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cat-item-price{font-size:10.5px;font-weight:700;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
+.cat-item-row{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cat-item-row .thumb.sm{width:32px;height:32px;border-radius:9px;font-size:15px;flex:none;margin-top:1px}
+.cat-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cat-item-head{display:flex;align-items:center;gap:6px;min-width:0}
+.cat-item-name{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-item-price{font-size:11px;font-weight:700;color:var(--ink-2);flex:none;font-variant-numeric:tabular-nums}
+.cat-item-costs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.cat-item-primary{
+  display:inline-flex;align-items:baseline;gap:2px;flex:none;
+  background:linear-gradient(140deg,#FFF8EC,#FFF1E2);
+  border:1.2px dashed #E8D6BC;border-radius:9px;padding:2px 8px;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.cat-item-primary .cur{font-size:11.5px;font-weight:800;color:var(--orange-d)}
+.cat-item-primary b{font-size:17px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.cat-item-primary i{font-style:normal;font-size:11px;font-weight:700;color:var(--orange-d);margin-left:2px}
+.cat-item-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0}
+.cat-item-tag{
+  font-size:10.5px;font-weight:700;color:var(--ink-2);
+  background:#FFF8EC;border:1px solid #F0E2CC;border-radius:999px;padding:2px 7px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.cat-item-tag.day{background:#EAF7F4;border-color:#CDE9E4;color:#25746C}
+.cat-item-tag b{color:var(--ink)}
+.cat-item-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.cat-item-desc{flex:1;min-width:0;font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-item-toggle{
+  border:1.3px solid var(--line);background:#FFF6E7;color:var(--ink-2);
+  padding:3px 8px;border-radius:8px;font-size:10.5px;font-weight:800;
+  cursor:pointer;flex:none;font-family:inherit;
+}
+.cat-item-toggle:hover{border-color:var(--orange);color:var(--orange-d)}
 .cat-item-rm{
   border:1.4px solid var(--line);background:#FFF6E7;color:var(--ink-2);
   padding:3px 6px;border-radius:8px;font-size:10.5px;font-weight:800;
@@ -970,6 +1001,13 @@ body.kbd-active:not(.has-modal){padding-bottom:calc(var(--kbd-h) + 24px)}
 }
 .cat-item-rm:hover{border-color:var(--ink);color:var(--ink)}
 .cat-item-rm:active{transform:scale(.92)}
+.cat-item-more{border-top:1.4px dashed var(--line);margin-top:7px;padding-top:4px}
+.cat-item-more .m-row{padding:5px 0}
+.cat-item-more .m-row.col{padding:7px 0}
+.cat-item-more .m-label{min-width:46px;font-size:11.5px}
+.cat-item-more .m-cost,.cat-item-more .m-cost b{font-size:12px}
+.cat-item-more .m-edit{height:26px;font-size:11.5px}
+.cat-item-more .step{width:28px;height:28px;font-size:12px}
 .cat-links{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .cat-links button{
   border:0;background:transparent;padding:2px 0;cursor:pointer;font-family:inherit;
@@ -3664,7 +3702,55 @@ function setCatSearch(q, hideSuggest = true) {
   renderCatGrid();
   if (!hideSuggest) renderCatSuggest(q);
 }
-const openCatCards = new Set();   // 分类页原地展开的卡片（会话内状态）
+const openCatCards = new Set();      // 分类页原地展开的卡片（会话内状态）
+const openCatItemPanels = new Set(); // 分类展开里单独展开「算一算」的物品
+
+/** 分类展开里的物品迷你卡片：购入价 + 主口径均摊花费 + 其余按天/按用量口径 */
+function catItemHtml(item, idx) {
+  const m = displayMetric(item);
+  const cost = m ? metricCost(item, m) : null;
+  const days = useDays(item.buyDate);
+  const desc = m && m.kind === 'days'
+    ? `已用 ${days} 天 · 再用 30 天约 ¥${fmtMoney(item.price / (days + 30))}`
+    : m ? `累计 ${fmtNum(metricValue(item, m))} ${unitOf(m)} · ${daysAgoText(m.updatedAt)}`
+    : '还没有设置计算方式';
+  const otherTags = (item.metrics || []).filter(x => x !== m).map(x => {
+    const c = metricCost(item, x);
+    const label = x.label || (x.kind === 'days' ? '按天' : '按用量');
+    return `<span class="cat-item-tag ${x.kind === 'days' ? 'day' : ''}">${esc(label)} <b>¥${c == null ? '—' : fmtMoney(c)}</b>/${esc(unitOf(x))}</span>`;
+  }).join('');
+  const expanded = openCatItemPanels.has(item.id);
+  return `<div class="cat-item-card" data-cat-item="${esc(item.id)}" style="--i:${idx}">
+    <div class="cat-item-row">
+      ${itemThumbHtml(item)}
+      <div class="cat-item-main">
+        <div class="cat-item-head">
+          <span class="cat-item-name" title="${esc(item.name)}">${esc(item.name)}</span>
+          <span class="cat-item-price" title="购入价">¥${fmtNum(item.price)}</span>
+          <button class="cat-item-rm" type="button" data-cat-remove="${esc(item.id)}" title="移到未分类">移出</button>
+        </div>
+        <div class="cat-item-costs">
+          <span class="cat-item-primary"><span class="cur">¥</span><b>${cost == null ? '—' : fmtMoney(cost)}</b><i>/${esc(m ? unitOf(m) : '单位')}</i></span>
+          ${otherTags ? `<span class="cat-item-tags">${otherTags}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="cat-item-foot">
+      <span class="cat-item-desc" title="${esc(desc)}">${desc}</span>
+      <button class="cat-item-toggle" type="button" data-cat-item-toggle="${esc(item.id)}">${expanded ? '收起算法' : `算一算 · ${(item.metrics || []).length} 种`}</button>
+    </div>
+    ${expanded ? `<div class="cat-item-more">${metricsRowsHtml(item)}</div>` : ''}
+  </div>`;
+}
+
+/** 数值变化后只替换这一条物品卡，避免整页重绘让其他卡片闪动 */
+function replaceCatItemCard(host, item) {
+  const card = host.closest('.cat-card[data-cat-open]');
+  const idx = host.style.getPropertyValue('--i') || '0';
+  host.outerHTML = catItemHtml(item, idx).replace('<div class="cat-item-card"', '<div class="cat-item-card quiet"');
+  if (card) setCatDetailHeight(card);
+}
+
 function renderCatGrid() {
   const el = $('#catGrid');
   if (!el) return;
@@ -3676,13 +3762,7 @@ function renderCatGrid() {
   const cards = matched.map(c => {
     const items = state.items.filter(i => i.catId === c.id);
     const total = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
-    const itemRows = items.map((i, idx) => `
-      <div class="cat-item-row" style="--i:${idx}">
-        ${itemThumbHtml(i)}
-        <span class="cat-item-name" title="${esc(i.name)}">${esc(i.name)}</span>
-        <span class="cat-item-price">¥${fmtNum(i.price)}</span>
-        <button class="cat-item-rm" type="button" data-cat-remove="${esc(i.id)}" title="移到未分类">移出</button>
-      </div>`).join('');
+    const itemRows = items.map((i, idx) => catItemHtml(i, idx)).join('');
     const open = openCatCards.has(c.id);
     return `<div class="cat-card ${open ? 'open' : ''}" data-cat-open="${esc(c.id)}" title="点卡片展开或收起">
       <div class="cat-top">
@@ -3780,11 +3860,43 @@ function flipCatCards(mutate, exclude) {
 
 $('#catGrid').addEventListener('click', e => {
   if (e.target.closest('[data-cat-clear]')) return setCatSearch('');
+  const toggleBtn = e.target.closest('[data-cat-item-toggle]');
+  if (toggleBtn) {
+    const id = toggleBtn.dataset.catItemToggle;
+    const host = toggleBtn.closest('.cat-item-card');
+    const card = toggleBtn.closest('.cat-card[data-cat-open]');
+    const item = state.items.find(i => i.id === id);
+    const open = !openCatItemPanels.has(id);
+    open ? openCatItemPanels.add(id) : openCatItemPanels.delete(id);
+    if (host && item) {
+      const more = $('.cat-item-more', host);
+      if (more) more.remove();
+      toggleBtn.textContent = open ? '收起算法' : `算一算 · ${(item.metrics || []).length} 种`;
+      if (open) {
+        host.insertAdjacentHTML('beforeend', `<div class="cat-item-more">${metricsRowsHtml(item)}</div>`);
+        playPop($('.cat-item-more', host));
+      }
+      if (card) setCatDetailHeight(card);
+    }
+    return;
+  }
+  const mAct = e.target.closest('[data-act]');
+  if (mAct && mAct.closest('.cat-item-more')) {
+    const item = state.items.find(i => i.id === mAct.dataset.id);
+    const host = mAct.closest('.cat-item-card');
+    if (item && host) {
+      if (mAct.dataset.act === 'step') bumpValue(item, mAct.dataset.mid, Number(mAct.dataset.delta) || 1);
+      else if (mAct.dataset.act === 'undo') undoItem(item);
+      replaceCatItemCard(host, item);
+    }
+    return;
+  }
   const rm = e.target.closest('[data-cat-remove]');
   if (rm) {
     const item = state.items.find(i => i.id === rm.dataset.catRemove);
     if (!item) return;
     item.catId = null;
+    openCatItemPanels.delete(item.id);
     touchItem(item);
     markUpdated(); save(); render();
     toast(`已把「${item.name}」移到未分类`);
@@ -3811,7 +3923,7 @@ $('#catGrid').addEventListener('click', e => {
     if (act === 'view' && c) return viewCategoryItems(c.id);
     return;
   }
-  if (e.target.closest('.cat-actions, .cat-links, .cat-item-row')) return;
+  if (e.target.closest('.cat-actions, .cat-links, .cat-item-card')) return;
   const card = e.target.closest('.cat-card[data-cat-open]');
   if (card) {
     const id = card.dataset.catOpen;
@@ -3836,6 +3948,18 @@ $('#catGrid').addEventListener('click', e => {
       if (open) playPop(inner);
     }, card);
   }
+});
+
+/** 分类展开内直接改用量/次数：与主页共用同一套数据更新逻辑 */
+$('#catGrid').addEventListener('change', e => {
+  const inp = e.target.closest('.m-edit');
+  if (!inp) return;
+  const host = inp.closest('.cat-item-card[data-cat-item]');
+  if (!host) return;
+  const item = state.items.find(i => i.id === host.dataset.catItem);
+  if (!item) return;
+  applyValue(item, inp.dataset.mid, inp.value);
+  replaceCatItemCard(host, item);
 });
 
 function renderCatPickers() {
